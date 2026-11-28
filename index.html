@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1f2b">
+<title>Para Lucía · 24 mañanas</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏔️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0f1f2b; --night2:#16303f; --pine:#1f4a3d; --pine2:#2c6450;
+  --cream:#fbf3e4; --paper:#f6ead3; --ink:#2a1d17; --muted:#7a6656;
+  --gold:#e8b85c; --gold2:#f5d48f; --rose:#e9879a; --rose2:#f7c4cc; --berry:#b23a52;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:"DM Sans",system-ui,sans-serif;color:var(--cream);
+  background:radial-gradient(120% 70% at 50% 0%,#24475c 0%,var(--night2) 40%,var(--night) 100%) fixed;min-height:100vh;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:55}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:0 16px 110px}
+
+header{text-align:center;padding:26px 0 6px;position:relative}
+.mountains{display:block;width:100%;height:70px;margin-bottom:-6px;opacity:.9}
+.kicker{letter-spacing:.22em;text-transform:uppercase;font-size:11px;color:var(--gold2);font-weight:700}
+h1{font-family:Fraunces,serif;font-weight:800;font-size:46px;line-height:1;margin:8px 0 4px}
+h1 em{font-style:italic;font-weight:400;color:var(--rose2)}
+.sub{font-family:Fraunces,serif;font-style:italic;color:#cfd9de;font-size:17px;margin:0}
+.readme{margin-top:14px;border:1px solid rgba(247,196,204,.5);background:rgba(247,196,204,.1);color:var(--rose2);border-radius:999px;padding:8px 16px;font:700 13px "DM Sans";cursor:pointer}
+.countdown{display:flex;gap:8px;justify-content:center;margin:18px 0 4px}
+.cd{background:var(--cream);color:var(--ink);border-radius:12px;min-width:62px;padding:8px 6px 6px;box-shadow:0 4px 0 #c9b28c}
+.cd b{display:block;font-family:Fraunces,serif;font-size:26px;line-height:1}
+.cd span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.cdlabel{font-size:12px;color:#b8c7cf;margin-top:10px;letter-spacing:.06em}
+.cdlabel i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fe0a5;margin-right:6px;box-shadow:0 0 8px #7fe0a5}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:76px;gap:9px;margin-top:22px;grid-auto-flow:dense}
+.door{position:relative;border:0;border-radius:14px;cursor:pointer;font-family:Fraunces,serif;color:var(--ink);
+  display:flex;align-items:flex-start;justify-content:flex-start;padding:8px 10px;font-size:22px;font-weight:600;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.14),0 6px 14px rgba(0,0,0,.25);transition:transform .15s ease}
+.door:active{transform:scale(.96)}
+.door.w2{grid-column:span 2}.door.h2{grid-row:span 2}
+.door .ic{position:absolute;right:8px;bottom:6px;font-size:22px;opacity:.9}
+.door.p0{background:var(--cream)}.door.p1{background:var(--rose2)}.door.p2{background:#cfe3d4}.door.p3{background:var(--gold2)}
+.door.p4{background:repeating-linear-gradient(45deg,var(--cream) 0 10px,#f0d9d9 10px 20px)}
+.door.p5{background:repeating-linear-gradient(-45deg,#d8e8de 0 9px,#c3dccb 9px 18px)}
+.door.locked{filter:saturate(.55) brightness(.82)}
+.door.locked .ic{font-size:15px;opacity:.55}
+.door.today{outline:3px solid var(--gold);outline-offset:2px;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(232,184,92,.25),0 6px 14px rgba(0,0,0,.25)}}
+.door.opened{background:var(--pine)!important;color:var(--cream)}
+.door.opened .ic{font-size:28px;opacity:1}
+.door.big{font-size:44px;font-weight:800;align-items:flex-end;background:linear-gradient(160deg,var(--berry),#7a2338);color:var(--cream)}
+.door.big small{position:absolute;top:10px;left:12px;font-family:"DM Sans";font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose2);font-weight:700}
+.door.big.opened{background:linear-gradient(160deg,var(--pine2),var(--pine))!important}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px) rotate(-2deg)}75%{transform:translateX(5px) rotate(2deg)}}
+
+nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;display:flex;gap:4px;background:rgba(251,243,228,.96);padding:5px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+nav button{border:0;background:transparent;font:700 13px "DM Sans";color:var(--ink);padding:11px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--night);color:var(--cream)}
+nav .badge{display:inline-block;min-width:18px;padding:1px 5px;margin-left:4px;border-radius:9px;background:var(--rose);color:#fff;font-size:11px}
+.view{display:none}.view.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+
+.sec{font-family:Fraunces,serif;font-size:30px;font-weight:800;margin:26px 0 4px}
+.sec em{font-weight:400;font-style:italic;color:var(--rose2)}
+.lead{color:#c4d1d8;margin:0 0 16px;font-size:15px;line-height:1.5}
+
+.meter{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:14px}
+.dots{display:flex;gap:6px}.dots span{width:22px;height:22px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-size:12px}
+.dots span.f{background:var(--gold);color:var(--ink)}
+.meter p{margin:0;font-size:14px;line-height:1.35;color:#dbe4e8}
+.ticket{position:relative;display:flex;background:var(--cream);color:var(--ink);border-radius:16px;margin-bottom:12px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.ticket .stub{width:74px;flex:none;display:grid;place-items:center;font-size:32px;background:var(--rose2);border-right:2px dashed rgba(42,29,23,.25)}
+.ticket .body{padding:13px 14px;flex:1;min-width:0}
+.ticket h3{font-family:Fraunces,serif;margin:0 0 3px;font-size:19px}
+.ticket .d{margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.4}
+.ticket .d p{margin:0 0 4px}
+.ticket::before,.ticket::after{content:"";position:absolute;left:64px;width:20px;height:20px;border-radius:50%;background:var(--night2)}
+.ticket::before{top:-10px}.ticket::after{bottom:-10px}
+.ticket.used{opacity:.55}.ticket.used .stub{background:#d9d2c5;filter:grayscale(1)}
+.stamp{display:inline-block;transform:rotate(-6deg);border:2px solid var(--berry);color:var(--berry);font-weight:700;font-size:12px;letter-spacing:.1em;padding:3px 8px;border-radius:6px;text-transform:uppercase}
+.btn{border:0;border-radius:999px;padding:10px 18px;font:700 14px "DM Sans";cursor:pointer}
+.btn.pri{background:var(--night);color:var(--cream)}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.soft{background:rgba(255,255,255,.12);color:var(--cream)}
+.btn.ghost{background:transparent;color:#c4d1d8;text-decoration:underline}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.empty{text-align:center;color:#b8c7cf;padding:40px 10px;font-family:Fraunces,serif;font-style:italic;font-size:18px}
+
+.rules{background:var(--paper);color:var(--ink);border-radius:var(--r);padding:22px 20px;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.rules ol{margin:0;padding:0;list-style:none;counter-reset:r}
+.rules li{counter-increment:r;position:relative;padding:0 0 14px 44px;font-size:15px;line-height:1.45}
+.rules li::before{content:counter(r);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--night);color:var(--gold2);display:grid;place-items:center;font:700 15px Fraunces,serif}
+.rules li b{font-family:Fraunces,serif}
+.sign{font-family:Caveat,cursive;font-size:26px;text-align:right;margin:4px 6px 0;color:var(--berry)}
+
+.ov{position:fixed;inset:0;z-index:50;background:rgba(6,14,20,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.ov.on{display:flex;animation:fade .3s}
+.card{width:100%;max-width:430px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1b3a4b,#132a37);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:26px 20px 22px;text-align:center;position:relative}
+.x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:18px;cursor:pointer}
+.medal{width:82px;height:82px;border-radius:50%;margin:0 auto 10px;background:var(--rose2);display:grid;place-items:center;font-size:40px;box-shadow:0 0 0 6px rgba(247,196,204,.18)}
+.dayline{display:flex;gap:8px;justify-content:center;align-items:center;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.dayline i{font-family:Fraunces,serif;font-size:18px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--rose2)}
+.card h2{font-family:Fraunces,serif;font-size:29px;line-height:1.1;margin:8px 0 14px}
+.bigticket{background:var(--cream);color:var(--ink);border-radius:18px;padding:22px 18px 18px;text-align:left;margin-top:6px}
+.bigticket .lbl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--berry);font-weight:700}
+.bigticket h3{font-family:Fraunces,serif;font-size:26px;margin:4px 0 8px;line-height:1.1}
+.bigticket .d{color:var(--muted);line-height:1.5;font-size:15px}
+.bigticket .d p{margin:0 0 6px}
+.bigticket .fine{margin-top:12px;padding-top:10px;border-top:2px dashed rgba(42,29,23,.2);font-size:12px;color:var(--muted)}
+.note{background:var(--paper);color:var(--ink);border-radius:6px;padding:26px 22px;text-align:left;font-family:Caveat,cursive;font-size:25px;line-height:1.3;
+  box-shadow:0 10px 24px rgba(0,0,0,.3);transform-origin:top center;background-image:repeating-linear-gradient(transparent 0 32px,rgba(42,29,23,.08) 32px 33px)}
+.note p{margin:0 0 12px}
+.note .lbl{font-family:"DM Sans";font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--berry);font-weight:700;margin-bottom:6px}
+.note .sig{text-align:right;color:var(--berry);font-size:28px}
+.note.folded{cursor:pointer;height:150px;overflow:hidden;display:grid;place-items:center;text-align:center}
+.note.folded .inner{display:none}
+.note .tap{font-family:"DM Sans";font-size:14px;color:var(--muted)}
+.note:not(.folded) .tap{display:none}
+.note:not(.folded){animation:unfold .6s ease}
+@keyframes unfold{from{transform:perspective(600px) rotateX(-70deg);opacity:.3}}
+.hint{font-size:12px;color:#9fb2bc;margin-top:12px}
+.actions{margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+.scratch{position:relative;border-radius:14px;overflow:hidden;margin-top:14px;aspect-ratio:4/3;background:var(--night)}
+.scratch svg{position:absolute;inset:0;width:100%;height:100%}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.reveal-txt{margin-top:14px;font-family:Fraunces,serif}
+.reveal-txt b{display:block;font-size:26px;margin-top:4px}
+.reveal-txt span{color:var(--gold2);letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:700}
+
+.pz{display:grid;gap:2px;background:rgba(0,0,0,.3);border-radius:12px;overflow:hidden;padding:2px;touch-action:manipulation;user-select:none}
+.pz div{aspect-ratio:1;background-repeat:no-repeat;cursor:pointer;transition:transform .12s, box-shadow .12s;border-radius:2px}
+.pz div.sel{transform:scale(.9);box-shadow:0 0 0 3px var(--gold);position:relative;z-index:2}
+.pz.done{gap:0;padding:0}
+.pz.done div{border-radius:0;cursor:default}
+.pzbar{display:flex;justify-content:space-between;font-size:13px;color:#c4d1d8;margin:10px 2px 8px}
+.pzbar b{color:var(--gold2)}
+
+.hide{display:none!important}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-140%);z-index:80;background:var(--cream);color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:500;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .35s ease,visibility .35s;max-width:92vw;text-align:center;visibility:hidden}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.elf{position:fixed;top:10px;left:10px;z-index:30;background:var(--gold);color:var(--ink);font:700 11px "DM Sans";padding:5px 9px;border-radius:999px}
+.foot{text-align:center;color:#7f95a1;font-size:12px;margin-top:28px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <header>
+    <svg class="mountains" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 70 L70 18 L110 46 L170 6 L230 50 L280 24 L330 52 L370 30 L400 44 L400 70Z" fill="#2c6450" opacity=".55"/>
+      <path d="M150 22 L170 6 L190 22 L180 19 L170 26 L160 19Z M60 26 L70 18 L80 26 L70 30Z M272 30 L280 24 L289 31 L280 34Z" fill="#fbf3e4" opacity=".85"/>
+      <path d="M0 70 L50 40 L95 62 L150 34 L210 64 L260 42 L320 66 L360 50 L400 62 L400 70Z" fill="#1f4a3d"/>
+    </svg>
+    <div class="kicker">Calendario de adviento · para</div>
+    <h1>Lucía <em>✦</em></h1>
+    <p class="sub">24 mañanas hasta algo muy nuestro</p>
+    <button class="readme" onclick="openWelcome()">💌 Léeme primero</button>
+    <div class="countdown" id="cd"></div>
+    <div class="cdlabel" id="cdlabel"></div>
+  </header>
+
+  <section class="view on" id="v-cal">
+    <div class="grid" id="grid"></div>
+    <p class="foot">Cada mañana se abre una puerta. Las que se te pasen, siguen ahí esperándote.</p>
+  </section>
+
+  <section class="view" id="v-vales">
+    <div class="sec">Tus <em>vales</em></div>
+    <p class="lead">Aquí se guarda todo lo que vas sacando. Cuando quieras usar uno, dale a «Canjear» y me lo mandas.</p>
+    <div class="meter" id="meter"></div>
+    <div id="wallet"></div>
+  </section>
+
+  <section class="view" id="v-reglas">
+    <div class="sec">Las <em>reglas</em> del juego</div>
+    <p class="lead">Son pocas, pero son sagradas (bueno, casi).</p>
+    <div class="rules"><ol id="rules"></ol><div class="sign" id="sign"></div></div>
+  </section>
+</div>
+
+<nav>
+  <button class="on" data-v="cal">🗓️ Calendario</button>
+  <button data-v="vales">🎟️ Vales <span class="badge" id="badge">0</span></button>
+  <button data-v="reglas">📜 Reglas</button>
+</nav>
+
+<div class="ov" id="ov"><div class="card" id="card"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CONFIG ============ */
+const YEAR = 2026;              // diciembre de este año
+const OPEN_HOUR = 7;            // las puertas se abren a las 7:00
+const MAX_PER_MONTH = 3;
+const VALID_UNTIL = new Date(2027, 11, 31, 23, 59);
+const ELF_SIG = "4IzbulGc";     // modo prueba (ver notas de Dani)
+const PUZZLE_IMG = "puzzle.jpg";
+const PUZZLE_N = 5;             // 5x5 = 25 piezas
+
+/* orden y forma de las puertas */
+const LAYOUT = [
+ [7,""],[15,""],[3,"w2"],[11,"h2"],[1,"w2"],[20,""],[24,"w2 h2 big"],[5,""],[18,""],
+ [9,""],[13,"w2"],[2,""],[22,""],[16,""],[8,"w2"],[12,""],[19,"h2"],[4,""],[21,""],[6,"w2"],[14,""],[10,""],[23,"w2"],[17,""]
+];
+const KIND = {vale:"un vale",nota:"una nota doblada",puzzle:"un puzzle",final:"el gran final"};
+
+/* ============ TEXTOS (desde textos.md) ============ */
+let T = {days:{}, welcome:null, rules:[], sign:"", wa:"{vale}"};
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<i>$2</i>");
+const paras = s => s.trim().split(/\n\s*\n/).map(p=>`<p>${inline(p.trim()).replace(/\n/g,"<br>")}</p>`).join("");
+const FIELDS = {"tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place"};
+function parseMD(md){
+  md = md.replace(/\r/g,"");
+  md.split(/^## +/m).slice(1).forEach(sec=>{
+    const lines = sec.split("\n"), name = lines.shift().trim().toLowerCase(), o = {};
+    while (lines.length){
+      const m = lines[0].match(/^\s*([a-záéíóúñ ]+?)\s*:\s*(.+)$/i);
+      if (m && FIELDS[m[1].toLowerCase()]) { o[FIELDS[m[1].toLowerCase()]] = m[2].trim(); lines.shift(); }
+      else if (!lines[0].trim()) { lines.shift(); if (Object.keys(o).length) break; }
+      else break;
+    }
+    o.raw = lines.join("\n").trim(); o.html = paras(o.raw);
+    const dm = name.match(/^d[ií]a\s+(\d+)/);
+    if (dm) { o.t = (o.t||"nota").toLowerCase(); o.ic = o.ic||"🎁"; T.days[+dm[1]] = o; }
+    else if (name.startsWith("bienvenida")) T.welcome = o;
+    else if (name.startsWith("reglas")) T.rules = o.raw.split("\n").filter(l=>/^\s*[-*]\s+/.test(l)).map(l=>inline(l.replace(/^\s*[-*]\s+/,"")));
+    else if (name.startsWith("firma")) T.sign = o.raw;
+    else if (name.startsWith("mensaje")) T.wa = o.raw;
+  });
+}
+const D = d => T.days[d] || {t:"nota",ic:"🎁",title:"Sorpresa",html:"<p>Muy pronto…</p>",raw:""};
+
+/* ============ STATE ============ */
+const LS = "lucia-adviento-v1";
+const params = new URLSearchParams(location.search);
+const ELF = (()=>{ try { return [...btoa(params.get("elfo")||"")].reverse().join("") === ELF_SIG; } catch(e){ return false; } })();
+const KEY = ELF ? LS+"-elfo" : LS;
+let S = Object.assign({opened:[],used:{},welcome:false}, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+let OFFSET = 0, TIME_OK = false;   // hora del servidor, no la del móvil
+const now = () => new Date(Date.now() + OFFSET);
+const unlockAt = d => new Date(YEAR, 11, d, OPEN_HOUR);
+const isOpen = d => ELF || (TIME_OK && now() >= unlockAt(d));
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
+if (ELF) {
+  const b = document.createElement("div"); b.className = "elf";
+  b.innerHTML = '🧝 modo prueba · <u style="cursor:pointer" id="rst">reiniciar</u>';
+  document.body.appendChild(b);
+  b.querySelector("#rst").onclick = () => { localStorage.removeItem(KEY); location.href = location.pathname + "?elfo=" + params.get("elfo"); };
+}
+
+/* ============ COUNTDOWN ============ */
+function nextUnlock(){ for (let d=1; d<=24; d++) if (!isOpen(d)) return [d, unlockAt(d)]; return null; }
+function tickCD(){
+  const n = nextUnlock(), cd = document.getElementById("cd"), lb = document.getElementById("cdlabel");
+  if (!n){ cd.innerHTML = ""; lb.innerHTML = "<i></i>Todas las puertas están abiertas · ¡Feliz Navidad!"; return; }
+  const s = Math.max(0, Math.floor((n[1]-now())/1000));
+  const parts = [[Math.floor(s/86400),"días"],[Math.floor(s%86400/3600),"horas"],[Math.floor(s%3600/60),"min"],[s%60,"seg"]];
+  cd.innerHTML = parts.map(([v,l])=>`<div class="cd"><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join("");
+  lb.innerHTML = `<i></i>${n[0]===1 ? "La primera puerta se abre en" : "La puerta del día "+n[0]+" se abre en"}`;
+  if (s===0) setTimeout(render, 1100);
+}
+
+/* ============ GRID ============ */
+const PAL = ["p0","p1","p2","p3","p4","p5"];
+function render(){
+  const g = document.getElementById("grid"); g.innerHTML = "";
+  const today = now().getMonth()===11 && now().getFullYear()===YEAR ? now().getDate() : 0;
+  LAYOUT.forEach(([d,cls],i)=>{
+    const b = document.createElement("button");
+    const opened = S.opened.includes(d), open = isOpen(d);
+    b.className = `door ${cls} ${PAL[(d*7+i)%6]} ${opened?"opened":""} ${!open?"locked":""} ${open&&!opened&&(d===today||ELF)?"today":""}`;
+    if (cls.includes("big")) b.innerHTML = `<small>${opened?"nuestro regalo":"el gran día"}</small>24<span class="ic">${opened?D(24).ic:(open?"🎁":"🔒")}</span>`;
+    else b.innerHTML = `${d}<span class="ic">${opened?D(d).ic:(open?"✨":"🔒")}</span>`;
+    b.onclick = () => tapDoor(d,b);
+    g.appendChild(b);
+  });
+  renderWallet();
+}
+function tapDoor(d,el){
+  if (!isOpen(d)){
+    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    const days = Math.ceil((unlockAt(d)-now())/86400000);
+    toast(days<=1 ? `Paciencia… se abre a las ${OPEN_HOUR}:00` : `Paciencia… se abre el ${d} de diciembre (quedan ${days} días)`);
+    return;
+  }
+  if (!S.opened.includes(d)){ S.opened.push(d); save(); }
+  openDay(d); render();
+}
+
+/* ============ MODAL ============ */
+const ov = document.getElementById("ov"), card = document.getElementById("card");
+function closeModal(){ ov.classList.remove("on"); card.innerHTML=""; }
+ov.onclick = e => { if (e.target===ov) closeModal(); };
+const head = (ic,line,kind,title) => `<button class="x" onclick="closeModal()">✕</button>
+  <div class="medal">${ic}</div><div class="dayline">${line} · <i>${kind}</i></div><h2>${esc(title)}</h2>`;
+const closeBtn = `<div class="actions"><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
+const show = () => { ov.classList.add("on"); card.scrollTop = 0; };
+
+function openWelcome(){
+  const w = T.welcome || {title:"Antes de nada…",html:""};
+  card.innerHTML = head("💌","para ti","léeme primero",w.title||"Antes de nada…") + `
+    <div class="note"><div class="inner">${w.html}${T.sign?`<div class="sig">— ${esc(T.sign)}</div>`:""}</div></div>
+    <div class="actions"><button class="btn gold" onclick="closeModal()">Vamos allá</button></div>`;
+  show(); S.welcome = true; save();
+}
+function openDay(d){
+  const o = D(d), line = `${d} de diciembre`;
+  if (o.t==="vale"){
+    card.innerHTML = head(o.ic,line,KIND.vale,"Te ha tocado…") + `
+    <div class="bigticket"><div class="lbl">Vale canjeable · nº ${String(d).padStart(2,"0")}</div>
+      <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div><div class="fine">${o.fine?esc(o.fine)+" · ":""}Válido hasta el 31/12/2027</div></div>
+    <p class="hint">Se ha guardado en <b>Tus vales</b>. Canjéalo cuando quieras (máx. ${MAX_PER_MONTH} al mes).</p>
+    <div class="actions"><button class="btn gold" onclick="closeModal();go('vales')">Ver mis vales</button><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
+    confetti();
+  } else if (o.t==="puzzle") { puzzleDay(d,o); return; }
+  else if (o.t==="final") { finalDay(o); }
+  else {
+    card.innerHTML = head(o.ic,line,KIND.nota,o.title||"") + `
+    <div class="note folded" onclick="this.classList.remove('folded')">
+      <div class="tap">💌 Toca para desdoblarla</div>
+      <div class="inner">${o.label?`<div class="lbl">${esc(o.label)}</div>`:""}${o.html}</div></div>${closeBtn}`;
+  }
+  show();
+}
+
+/* ---- día 24 ---- */
+function finalDay(o){
+  card.innerHTML = head(o.ic,"24 de diciembre",KIND.final,o.title||"Feliz Nochebuena") + `
+  <div class="note folded" id="nt" onclick="this.classList.remove('folded');document.getElementById('sc-wrap').classList.remove('hide');initScratch()">
+    <div class="tap">💌 Primero, una carta. Toca para abrirla</div>
+    <div class="inner"><div class="lbl">Para ti</div>${o.html}${T.sign?`<div class="sig">— ${esc(T.sign)}</div>`:""}
+      <p style="font-size:21px;color:var(--muted)">Y ahora sí… rasca abajo</p></div></div>
+  <div id="sc-wrap" class="hide">
+    <div class="scratch" id="sc">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a4b"/><stop offset="1" stop-color="#e9a07a"/></linearGradient></defs>
+        <rect width="400" height="300" fill="url(#sk)"/>
+        <g fill="#fbf3e4" opacity=".8"><circle cx="40" cy="40" r="1.5"/><circle cx="120" cy="25" r="1"/><circle cx="330" cy="50" r="1.5"/><circle cx="270" cy="20" r="1"/><circle cx="360" cy="90" r="1"/></g>
+        <circle cx="320" cy="60" r="18" fill="#fbf3e4" opacity=".9"/>
+        <path d="M0 230 L90 120 L150 190 L230 90 L310 200 L360 150 L400 190 L400 300 L0 300Z" fill="#2c6450"/>
+        <path d="M205 120 L230 90 L255 120 L240 115 L230 125 L220 115Z M75 138 L90 120 L105 138 L90 133Z" fill="#fbf3e4"/>
+        <g fill="#1f4a3d"><path d="M40 255 l14 -40 l14 40Z"/><path d="M330 250 l12 -34 l12 34Z"/><path d="M355 258 l10 -28 l10 28Z"/></g>
+        <path d="M0 300 L0 250 Q200 215 400 255 L400 300Z" fill="#fbf3e4"/>
+        <g transform="translate(160 178)"><rect x="0" y="30" width="80" height="50" fill="#7a4a2e"/><path d="M-10 32 L40 0 L90 32Z" fill="#4a2a1a"/><path d="M-10 32 L40 0 L90 32 L84 32 L40 6 L-4 32Z" fill="#fbf3e4"/>
+          <rect x="60" y="4" width="10" height="20" fill="#4a2a1a"/><rect x="30" y="50" width="20" height="30" fill="#2a1d17"/><rect x="8" y="42" width="14" height="12" fill="#f5d48f"/><rect x="58" y="42" width="14" height="12" fill="#f5d48f"/></g>
+        <text x="200" y="285" text-anchor="middle" font-family="Fraunces, serif" font-size="20" font-weight="700" fill="#b23a52">?</text>
+      </svg>
+      <canvas id="scc"></canvas>
+    </div>
+    <div class="reveal-txt hide" id="rv"><span>${esc(o.dates||"")}</span><b>${esc(o.place||"")}</b>
+      <p class="hint" style="font-size:14px">Prepara la maleta</p></div>
+  </div>${closeBtn}`;
+}
+function initScratch(){
+  const wrap = document.getElementById("sc"), c = document.getElementById("scc");
+  if (!c || c.dataset.ok) return; c.dataset.ok = 1;
+  requestAnimationFrame(()=>{
+    const r = wrap.getBoundingClientRect(), dpr = window.devicePixelRatio||1;
+    c.width = r.width*dpr; c.height = r.height*dpr;
+    const x = c.getContext("2d", {willReadFrequently:true}); x.scale(dpr,dpr);
+    const gr = x.createLinearGradient(0,0,r.width,r.height);
+    gr.addColorStop(0,"#e8b85c"); gr.addColorStop(.5,"#f5d48f"); gr.addColorStop(1,"#c9953f");
+    x.fillStyle = gr; x.fillRect(0,0,r.width,r.height);
+    x.fillStyle = "rgba(42,29,23,.75)"; x.textAlign = "center";
+    x.font = "700 24px Fraunces, serif"; x.fillText("Rasca aquí", r.width/2, r.height/2);
+    x.font = "500 14px 'DM Sans', sans-serif"; x.fillText("con el dedo", r.width/2, r.height/2+24);
+    for (let i=0;i<60;i++){ x.fillStyle=`rgba(255,255,255,${Math.random()*.4})`; x.beginPath(); x.arc(Math.random()*r.width,Math.random()*r.height,Math.random()*2+.5,0,7); x.fill(); }
+    x.globalCompositeOperation = "destination-out";
+    let down = false, done = false, n = 0;
+    const pos = e => { const b = c.getBoundingClientRect(); return [e.clientX-b.left, e.clientY-b.top]; };
+    const check = () => {
+      const d = x.getImageData(0,0,c.width,c.height).data; let cl=0;
+      for (let i=3;i<d.length;i+=64) if (d[i]===0) cl++;
+      if (cl/(d.length/64) > .5){ done = true; c.style.transition="opacity .8s"; c.style.opacity=0; setTimeout(()=>c.remove(),800);
+        document.getElementById("rv").classList.remove("hide"); confetti(160); }
+    };
+    const draw = e => { if(!down||done) return; const [px,py]=pos(e); x.beginPath(); x.arc(px,py,26,0,7); x.fill(); if(++n%12===0) check(); };
+    c.addEventListener("pointerdown",e=>{down=true;c.setPointerCapture(e.pointerId);draw(e)});
+    c.addEventListener("pointermove",draw);
+    c.addEventListener("pointerup",()=>{down=false; if(!done) check()});
+    wrap.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+}
+
+/* ---- puzzle ---- */
+function puzzleDay(d,o){
+  card.innerHTML = head(o.ic,`${d} de diciembre`,KIND.puzzle,o.title||"Monta nuestra foto") + `
+    <p class="hint" style="margin-top:-6px">${esc(o.label||"Toca dos piezas para cambiarlas de sitio")}</p>
+    <div class="pzbar"><span>Movimientos: <b id="pzm">0</b></span><span>⏱ <b id="pzt">0:00</b></span></div>
+    <div class="pz" id="pz"></div>
+    <div id="pzok" class="hide"><div class="note" style="margin-top:16px"><div class="inner">${o.html}</div></div></div>
+    ${closeBtn}`;
+  show();
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(img.width,img.height), cv = document.createElement("canvas"); cv.width = cv.height = 1000;
+    cv.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,1000,1000);
+    buildPuzzle(cv.toDataURL("image/jpeg",.88), d);
+  };
+  img.onerror = () => { document.getElementById("pz").outerHTML = `<div class="note"><div class="inner"><p>La foto todavía está de camino. Vuelve un poquito más tarde.</p></div></div>`; document.querySelector(".pzbar").remove(); };
+  img.src = PUZZLE_IMG + "?v=" + Date.now();
+}
+function buildPuzzle(src, d){
+  const N = PUZZLE_N, box = document.getElementById("pz"); if (!box) return;
+  box.style.gridTemplateColumns = `repeat(${N},1fr)`;
+  let order = [...Array(N*N).keys()];
+  const solved = () => order.every((v,i)=>v===i);
+  if (S.puzzleDone) { box.classList.add("done"); }
+  else do { for (let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; } }
+       while (order.some((v,i)=>v===i && Math.random()<.7) || solved());
+  let sel = null, moves = 0, t0 = null, timer = null;
+  const fmt = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+  const draw = () => {
+    box.innerHTML = order.map((p,i)=>`<div data-i="${i}" style="background-image:url(${src});background-size:${N*100}% ${N*100}%;background-position:${(p%N)/(N-1)*100}% ${Math.floor(p/N)/(N-1)*100}%" class="${sel===i?"sel":""}"></div>`).join("");
+  };
+  draw();
+  if (S.puzzleDone) { document.getElementById("pzok").classList.remove("hide"); document.querySelector(".pzbar").innerHTML = `<span>Resuelto en <b>${fmt(S.puzzleDone.t)}</b></span><span><b>${S.puzzleDone.m}</b> movimientos</span>`; return; }
+  box.onclick = e => {
+    const el = e.target.closest("[data-i]"); if (!el || box.classList.contains("done")) return;
+    if (!t0){ t0 = Date.now(); timer = setInterval(()=>{ const z=document.getElementById("pzt"); if(!z) return clearInterval(timer); z.textContent = fmt(Math.floor((Date.now()-t0)/1000)); },500); }
+    const i = +el.dataset.i;
+    if (sel===null){ sel = i; }
+    else { if (sel!==i){ [order[sel],order[i]]=[order[i],order[sel]]; moves++; document.getElementById("pzm").textContent = moves; } sel = null; }
+    draw();
+    if (solved()){
+      clearInterval(timer); const secs = Math.floor((Date.now()-t0)/1000);
+      S.puzzleDone = {t:secs,m:moves}; save();
+      box.classList.add("done"); confetti(160);
+      setTimeout(()=>{ document.getElementById("pzok").classList.remove("hide"); document.getElementById("pzok").scrollIntoView({behavior:"smooth"}); },500);
+    }
+  };
+}
+
+/* ============ WALLET ============ */
+const monthKey = (dt=now()) => dt.getFullYear()+"-"+dt.getMonth();
+const usedThisMonth = () => Object.values(S.used).filter(u=>monthKey(new Date(u))===monthKey()).length;
+function renderWallet(){
+  const vales = S.opened.filter(d=>D(d).t==="vale").sort((a,b)=>a-b);
+  const avail = vales.filter(d=>!S.used[d]);
+  document.getElementById("badge").textContent = avail.length;
+  const u = usedThisMonth(), left = MAX_PER_MONTH-u, nm = MESES[(now().getMonth()+1)%12];
+  document.getElementById("meter").innerHTML = `<div class="dots">${[...Array(MAX_PER_MONTH).keys()].map(i=>`<span class="${i<u?"f":""}">${i<u?"✓":""}</span>`).join("")}</div>
+    <p>${left>0 ? `Te quedan <b>${left}</b> canje${left>1?"s":""} este mes.` : `Ya has usado tus ${MAX_PER_MONTH} de este mes. El 1 de ${nm} se recargan`}</p>`;
+  const w = document.getElementById("wallet");
+  if (!vales.length){ w.innerHTML = `<div class="empty">Todavía no tienes vales…<br>ve abriendo puertas</div>`; return; }
+  w.innerHTML = [...avail, ...vales.filter(d=>S.used[d])].map(d=>{
+    const o = D(d), used = S.used[d], ud = used && new Date(used);
+    return `<div class="ticket ${used?"used":""}"><div class="stub">${o.ic}</div><div class="body">
+      <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div>
+      ${used ? `<span class="stamp">Canjeado · ${ud.getDate()} ${MESES[ud.getMonth()].slice(0,3)}</span>`
+             : `<button class="btn pri" ${left<=0||now()>VALID_UNTIL?"disabled":""} onclick="askRedeem(${d})">Canjear</button>`}
+    </div></div>`;
+  }).join("");
+}
+function askRedeem(d){
+  const o = D(d), left = MAX_PER_MONTH-usedThisMonth()-1;
+  card.innerHTML = head(o.ic,"canjear","un vale",o.title||"") + `
+    <p style="color:#dbe4e8;line-height:1.5;margin:0;font-size:16px">¿Lo quieres ya? <b>Venga va, mándamelo en un mensaje</b><br>
+    <span style="color:#9fb2bc;font-size:14px">Después de este te quedarán ${left} canje${left===1?"":"s"} este mes.</span></p>
+    <div class="actions"><button class="btn gold" onclick="redeem(${d})">Venga va, mándamelo</button><button class="btn ghost" onclick="closeModal()">Mejor otro día</button></div>`;
+  show();
+}
+function redeem(d){
+  if (usedThisMonth()>=MAX_PER_MONTH || S.used[d]) return closeModal();
+  S.used[d] = now().toISOString(); save();
+  const o = D(d), txt = T.wa.replace("{vale}", `${o.ic} *${o.title}*`);
+  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,"_blank");
+  closeModal(); renderWallet(); confetti(); toast("¡Vale canjeado! Ahora mándamelo por WhatsApp");
+}
+
+/* ============ UI ============ */
+function go(v){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+let tt; function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),2800); }
+
+const cv = document.getElementById("snow"), cx = cv.getContext("2d");
+let W,H, flakes=[], bits=[];
+function rs(){ W=cv.width=innerWidth; H=cv.height=innerHeight; }
+addEventListener("resize",rs); rs();
+for (let i=0;i<70;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.6,s:Math.random()*.6+.25,w:Math.random()*6});
+function confetti(n=70){
+  const cols=["#e8b85c","#f7c4cc","#fbf3e4","#e9879a","#cfe3d4"];
+  for(let i=0;i<n;i++) bits.push({x:W/2,y:H*.4,vx:(Math.random()-.5)*12,vy:Math.random()*-12-3,c:cols[i%5],r:Math.random()*6,life:120});
+}
+(function loop(t){
+  cx.clearRect(0,0,W,H); cx.fillStyle="rgba(255,255,255,.75)";
+  for(const f of flakes){ f.y+=f.s; f.x+=Math.sin((t/1000)+f.w)*.3; if(f.y>H){f.y=-5;f.x=Math.random()*W;} cx.beginPath(); cx.arc(f.x,f.y,f.r,0,7); cx.fill(); }
+  bits = bits.filter(b=>b.life-->0);
+  for(const b of bits){ b.vy+=.35; b.x+=b.vx; b.y+=b.vy; b.vx*=.98; cx.save(); cx.translate(b.x,b.y); cx.rotate(b.life/6+b.r); cx.fillStyle=b.c; cx.fillRect(-4,-2,8,4); cx.restore(); }
+  requestAnimationFrame(loop);
+})(0);
+
+/* ============ ARRANQUE ============ */
+render(); tickCD(); setInterval(tickCD,1000);
+fetch("d.dat?v="+Date.now(), {cache:"no-store"}).then(r=>{
+  if(!r.ok) throw 0;
+  const sd = Date.parse(r.headers.get("Date")||"");
+  if (!isNaN(sd)) { OFFSET = sd - Date.now(); TIME_OK = true; }
+  return r.text();
+}).then(raw=>{
+  const b = atob([...raw.trim()].reverse().join(""));
+  parseMD(new TextDecoder().decode(Uint8Array.from(b, c=>c.charCodeAt(0))));
+  tickCD();
+  document.getElementById("rules").innerHTML = T.rules.map(r=>`<li>${r}</li>`).join("");
+  document.getElementById("sign").textContent = T.sign ? `— firmado, ${T.sign}` : "";
+  render();
+  if (ELF && params.get("dia")) { const d = +params.get("dia"); if(!S.opened.includes(d)){S.opened.push(d);save();} openDay(d); render(); if (params.get("abrir")) document.querySelector(".note.folded")?.click(); }
+  else if (ELF && params.get("ver")) go(params.get("ver"));
+  else if (!S.welcome || params.get("bienvenida")) openWelcome();
+}).catch(()=>toast("Uy, no ha cargado. Mira que tengas internet y recarga la página"));
+</script>
+</body>
+</html>
