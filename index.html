@@ -145,6 +145,20 @@ nav .badge{display:inline-block;min-width:18px;padding:1px 5px;margin-left:4px;b
 .pzbar b{color:var(--gold2)}
 
 .hide{display:none!important}
+.qzbar{display:flex;justify-content:space-between;font-size:13px;color:#c4d1d8;margin:6px 2px 10px}
+.qzbar b{color:var(--gold2)}
+.qzq{font-family:Fraunces,serif;font-size:21px;margin:4px 0 14px;line-height:1.25}
+.qzopts{display:grid;gap:8px}
+.qzo{font:inherit;font-size:16px;text-align:left;padding:13px 15px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:inherit;cursor:pointer;transition:background .2s,transform .1s}
+.qzo:active{transform:scale(.98)}
+.qzo.ok{background:#2c6450;border-color:#4f9a7d}
+.qzo.ko{background:#8a2f42;border-color:#b23a52}
+.qzres{text-align:center;margin:6px 0 14px;font-family:Fraunces,serif}
+.qzres b{font-size:54px;color:var(--gold2)}.qzres small{font-size:24px;opacity:.7}
+.qzres span{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:700;font-family:'DM Sans',sans-serif}
+.qzrev{margin-top:14px;font-size:14px;display:grid;gap:8px}
+.qzrev div{padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.06);border-left:3px solid #4f9a7d}
+.qzrev div.ko{border-left-color:#b23a52}.qzrev s{opacity:.6}
 .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-140%);z-index:80;background:var(--cream);color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:500;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .35s ease,visibility .35s;max-width:92vw;text-align:center;visibility:hidden}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 .elf{position:fixed;top:10px;left:10px;z-index:30;background:var(--gold);color:var(--ink);font:700 11px "DM Sans";padding:5px 9px;border-radius:999px}
@@ -211,14 +225,14 @@ const LAYOUT = [
  [7,""],[15,""],[3,"w2"],[11,"h2"],[1,"w2"],[20,""],[24,"w2 h2 big"],[5,""],[18,""],
  [9,""],[13,"w2"],[2,""],[22,""],[16,""],[8,"w2"],[12,""],[19,"h2"],[4,""],[21,""],[6,"w2"],[14,""],[10,""],[23,"w2"],[17,""]
 ];
-const KIND = {vale:"un vale",nota:"una nota doblada",puzzle:"un puzzle",final:"el gran final"};
+const KIND = {vale:"un vale",nota:"una nota doblada",puzzle:"un puzzle",quiz:"un quiz",final:"el gran final"};
 
 /* ============ TEXTOS (desde textos.md) ============ */
 let T = {days:{}, welcome:null, rules:[], sign:"", wa:"{vale}"};
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<i>$2</i>");
 const paras = s => s.trim().split(/\n\s*\n/).map(p=>`<p>${inline(p.trim()).replace(/\n/g,"<br>")}</p>`).join("");
-const FIELDS = {"tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place"};
+const FIELDS = {"tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail"};
 function parseMD(md){
   md = md.replace(/\r/g,"");
   md.split(/^## +/m).slice(1).forEach(sec=>{
@@ -325,6 +339,7 @@ function openDay(d){
     <div class="actions"><button class="btn gold" onclick="closeModal();go('vales')">Ver mis vales</button><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
     confetti();
   } else if (o.t==="puzzle") { puzzleDay(d,o); return; }
+  else if (o.t==="quiz") { quizDay(d,o); return; }
   else if (o.t==="final") { finalDay(o); }
   else {
     card.innerHTML = head(o.ic,line,KIND.nota,o.title||"") + `
@@ -399,6 +414,52 @@ function initScratch(){
     c.addEventListener("pointerup",()=>{down=false; if(!done) check()});
     wrap.scrollIntoView({behavior:"smooth",block:"center"});
   });
+}
+
+/* ---- quiz ---- */
+function parseQuiz(raw){
+  const qs = [], rest = [];
+  raw.split(String.fromCharCode(10)).forEach(l=>{
+    const t = l.trim();
+    if (t.startsWith("? ")) qs.push({q:t.slice(2).trim(), opts:[], ok:-1});
+    else if (/^[-*]\s+/.test(t) && qs.length && !rest.length){
+      const q = qs[qs.length-1], m = t.replace(/^[-*]\s+/,"");
+      if (/\s\*$/.test(m)) q.ok = q.opts.length;
+      q.opts.push(m.replace(/\s\*$/,""));
+    } else if (!t) { if (rest.length) rest.push(l); }
+    else if (qs.length) rest.push(l);
+  });
+  return {qs: qs.filter(q=>q.opts.length), end: rest.join(String.fromCharCode(10)).trim()};
+}
+function quizDay(d,o){
+  const Q = parseQuiz(o.raw), n = Q.qs.length;
+  S.quiz = S.quiz || {};
+  card.innerHTML = head(o.ic,`${d} de diciembre`,KIND.quiz,o.title||"¿Cuánto me conoces?") +
+    `${o.label?`<p class="hint" style="margin-top:-6px">${esc(o.label)}</p>`:""}<div id="qz"></div>${closeBtn}`;
+  show();
+  const box = document.getElementById("qz");
+  const result = r => {
+    const pass = r.score*2 >= n;
+    box.innerHTML = `<div class="qzres"><b>${r.score}<small>/${n}</small></b><span>${pass?"Aprobada":"Suspensa"}</span></div>
+      <div class="note"><div class="inner"><p>${inline((pass?o.pass:o.fail)||"")}</p>${Q.end?paras(Q.end):""}${T.sign?`<div class="sig">— ${esc(T.sign)}</div>`:""}</div></div>
+      <div class="qzrev">${Q.qs.map((q,i)=>`<div class="${r.ans[i]===q.ok?"ok":"ko"}"><i>${i+1}.</i> ${inline(q.q)}<br><b>${inline(q.opts[q.ok]||"")}</b>${r.ans[i]!==q.ok?` <s>${inline(q.opts[r.ans[i]]||"")}</s>`:""}</div>`).join("")}</div>`;
+    if (pass) confetti();
+  };
+  if (S.quiz[d]) { result(S.quiz[d]); return; }
+  const ans = [];
+  const ask = i => {
+    if (i>=n){ const r = {ans, score: ans.filter((a,k)=>a===Q.qs[k].ok).length}; S.quiz[d] = r; save(); result(r); return; }
+    const q = Q.qs[i];
+    box.innerHTML = `<div class="qzbar"><span>Pregunta <b>${i+1}</b> de ${n}</span><span>${"●".repeat(i)}${"○".repeat(n-i)}</span></div>
+      <h3 class="qzq">${inline(q.q)}</h3><div class="qzopts">${q.opts.map((t,k)=>`<button class="qzo" data-k="${k}">${inline(t)}</button>`).join("")}</div>`;
+    box.querySelectorAll(".qzo").forEach(b=>b.onclick=()=>{
+      const k = +b.dataset.k; ans[i] = k;
+      box.querySelectorAll(".qzo").forEach(x=>{ x.disabled = true; if (+x.dataset.k===q.ok) x.classList.add("ok"); });
+      if (k!==q.ok) b.classList.add("ko");
+      setTimeout(()=>ask(i+1), 900);
+    });
+  };
+  ask(0);
 }
 
 /* ---- puzzle ---- */
