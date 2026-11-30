@@ -159,6 +159,14 @@ nav .badge{display:inline-block;min-width:18px;padding:1px 5px;margin-left:4px;b
 .qzrev{margin-top:14px;font-size:14px;display:grid;gap:8px}
 .qzrev div{padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.06);border-left:3px solid #4f9a7d}
 .qzrev div.ko{border-left-color:#b23a52}
+.reply{margin-top:18px;padding-top:16px;border-top:1px dashed rgba(255,255,255,.2)}
+.reply .rlbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--gold2);margin-bottom:10px}
+.rreact{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.rreact button{font-size:24px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);cursor:pointer;transition:transform .12s,background .2s}
+.rreact button.on{background:var(--gold);transform:scale(1.12)}
+.reply textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:inherit;resize:vertical;margin-bottom:10px}
+.reply .rsend{width:100%}
+.rdone{font-size:12px;color:#c4d1d8;margin-top:8px}
 .qzmsg{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--cream);color:var(--ink);text-align:left;animation:qzpop .3s}
 @keyframes qzpop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .qzmsg p{margin:0 0 10px;font-size:16px;line-height:1.4}
@@ -324,10 +332,41 @@ ov.onclick = e => { if (e.target===ov) closeModal(); };
 const head = (ic,line,kind,title) => `<button class="x" onclick="closeModal()">✕</button>
   <div class="medal">${ic}</div><div class="dayline">${line} · <i>${kind}</i></div><h2>${esc(title)}</h2>`;
 const closeBtn = `<div class="actions"><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
-const show = () => { ov.classList.add("on"); card.scrollTop = 0; };
+let CUR = 0;
+const show = () => { ov.classList.add("on"); if (CUR && !(D(CUR).t==="quiz" && !(S.quiz&&S.quiz[CUR]&&S.quiz[CUR].sent))) addReply(CUR); card.scrollTop = 0; };
+const wa = txt => window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,"_blank");
+const plain = s => String(s||"").replace(/\*\*/g,"");
+
+/* ---- contestar a Dani en cada día ---- */
+const REACT = ["😍","😂","🥹","❤️","🔥","😏"];
+function addReply(d){
+  if (card.querySelector(".reply")) return;
+  const el = document.createElement("div"); el.className = "reply";
+  el.innerHTML = `<div class="rlbl">Contéstale a Dani</div>
+    <div class="rreact">${REACT.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join("")}</div>
+    <textarea rows="2" placeholder="Escríbele algo (si quieres)…"></textarea>
+    <button type="button" class="btn gold rsend">Mandárselo por WhatsApp</button>
+    ${S.replied&&S.replied[d]?`<div class="rdone">Ya le contestaste a este día. Puedes mandarle otra.</div>`:""}`;
+  let pick = "";
+  el.querySelectorAll(".rreact button").forEach(b=>b.onclick=()=>{
+    pick = pick===b.dataset.e ? "" : b.dataset.e;
+    el.querySelectorAll(".rreact button").forEach(x=>x.classList.toggle("on", x.dataset.e===pick));
+  });
+  el.querySelector(".rsend").onclick = () => {
+    const t = el.querySelector("textarea").value.trim();
+    if (!pick && !t){ toast("Elige una reacción o escribe algo"); return; }
+    const o = D(d);
+    wa(`Día ${d} del calendario · ${plain(o.title)}\n${[pick,t].filter(Boolean).join(" ")}`);
+    S.replied = S.replied || {}; S.replied[d] = 1; save();
+    toast("Ahora elige a Dani en WhatsApp");
+  };
+  const acts = card.querySelectorAll(":scope > .actions"), last = acts[acts.length-1];
+  if (last) card.insertBefore(el, last); else card.appendChild(el);
+}
 
 function openWelcome(){
   const w = T.welcome || {title:"Antes de nada…",html:""};
+  CUR = 0;
   card.innerHTML = head("💌","para ti","léeme primero",w.title||"Antes de nada…") + `
     <div class="note"><div class="inner">${w.html}${T.sign?`<div class="sig">— ${esc(T.sign)}</div>`:""}</div></div>
     <div class="actions"><button class="btn gold" onclick="closeModal()">Vamos allá</button></div>`;
@@ -335,6 +374,7 @@ function openWelcome(){
 }
 function openDay(d){
   const o = D(d), line = `${d} de diciembre`;
+  CUR = d;
   if (o.t==="vale"){
     card.innerHTML = head(o.ic,line,KIND.vale,"Te ha tocado…") + `
     <div class="bigticket"><div class="lbl">Vale canjeable · nº ${String(d).padStart(2,"0")}</div>
@@ -455,9 +495,22 @@ function quizDay(d,o){
     if (!out.length) { const pf = (r.score*2>=n) ? o.pass : o.fail; if (pf) out.push(pf); }
     return out.map(x=>`<p>${inline(x)}</p>`).join("");
   };
+  const summary = r => [`Quiz del calendario: ${r.score}/${n}, ${n-r.score} ${n-r.score===1?"fallo":"fallos"}`, "",
+    ...Q.qs.map((q,i)=>`${i+1}. ${plain(q.q)}
+${r.ans[i]===q.ok?"✅":"❌"} ${plain(q.opts[r.ans[i]])}${r.ans[i]!==q.ok?` (era: ${plain(q.opts[q.ok])})`:""}`)].join(String.fromCharCode(10));
   const result = r => {
     const pass = r.score*2 >= n;
-    box.innerHTML = `<div class="qzres"><b>${r.score}<small>/${n}</small></b><span>${pass?"Aprobada":"Suspensa"}</span></div>
+    const top = `<div class="qzres"><b>${r.score}<small>/${n}</small></b><span>${pass?"Aprobada":"Suspensa"}</span></div>`;
+    if (!r.sent){
+      box.innerHTML = top + `<div class="note"><div class="inner"><p>Ya está. Para ver qué te dice Dani, primero mándale tus respuestas.</p></div></div>
+        <div class="actions"><button class="btn gold" id="qzsend">Mandarle mis respuestas</button></div>`;
+      document.getElementById("qzsend").onclick = () => {
+        wa(summary(r)); r.sent = true; S.quiz[d] = r; save();
+        result(r); addReply(d); card.scrollTop = 0;
+      };
+      return;
+    }
+    box.innerHTML = top + `
       <div class="note"><div class="inner">${verdict(r)}${Q.end?paras(Q.end):""}${T.sign?`<div class="sig">— ${esc(T.sign)}</div>`:""}</div></div>
       <div class="qzrev">${Q.qs.map((q,i)=>`<div class="${r.ans[i]===q.ok?"ok":"ko"}"><i>${i+1}.</i> ${inline(q.q)}<br><b>${inline(q.opts[q.ok]||"")}</b>${r.ans[i]!==q.ok?` <s>${inline(q.opts[r.ans[i]]||"")}</s>`:""}</div>`).join("")}</div>`;
     if (pass) confetti();
