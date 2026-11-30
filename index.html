@@ -130,6 +130,7 @@ nav .badge{display:inline-block;min-width:18px;padding:1px 5px;margin-left:4px;b
 
 .scratch{position:relative;border-radius:14px;overflow:hidden;margin-top:14px;aspect-ratio:4/3;background:var(--night)}
 .scratch svg{position:absolute;inset:0;width:100%;height:100%}
+.scratch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
 .scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .reveal-txt{margin-top:14px;font-family:Fraunces,serif}
 .reveal-txt b{display:block;font-size:26px;margin-top:4px}
@@ -356,6 +357,7 @@ function finalDay(o){
           <rect x="60" y="4" width="10" height="20" fill="#4a2a1a"/><rect x="30" y="50" width="20" height="30" fill="#2a1d17"/><rect x="8" y="42" width="14" height="12" fill="#f5d48f"/><rect x="58" y="42" width="14" height="12" fill="#f5d48f"/></g>
         <text x="200" y="285" text-anchor="middle" font-family="Fraunces, serif" font-size="20" font-weight="700" fill="#b23a52">?</text>
       </svg>
+      <img id="casa" class="hide" alt="">
       <canvas id="scc"></canvas>
     </div>
     <div class="reveal-txt hide" id="rv"><span>${esc(o.dates||"")}</span><b>${esc(o.place||"")}</b>
@@ -365,6 +367,12 @@ function finalDay(o){
 function initScratch(){
   const wrap = document.getElementById("sc"), c = document.getElementById("scc");
   if (!c || c.dataset.ok) return; c.dataset.ok = 1;
+  // foto de la casa (codificada como los textos: base64 al revés); si no está, se queda el dibujo
+  fetch("f.dat", {cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+    const im = document.getElementById("casa"); if (!im) return;
+    im.onload = () => im.classList.remove("hide");
+    im.src = "data:image/jpeg;base64," + [...t.trim()].reverse().join("");
+  }).catch(()=>{});
   requestAnimationFrame(()=>{
     const r = wrap.getBoundingClientRect(), dpr = window.devicePixelRatio||1;
     c.width = r.width*dpr; c.height = r.height*dpr;
