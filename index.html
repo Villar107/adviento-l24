@@ -244,7 +244,7 @@ let T = {days:{}, welcome:null, rules:[], sign:"", wa:"{vale}"};
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<i>$2</i>");
 const paras = s => s.trim().split(/\n\s*\n/).map(p=>`<p>${inline(p.trim()).replace(/\n/g,"<br>")}</p>`).join("");
-const FIELDS = {"tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail","deseos":"wish","si acierta todo":"f0","si falla poco":"f1","si falla mucho":"f4"};
+const FIELDS = {"tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail","deseos":"wish","hora":"hour","si acierta todo":"f0","si falla poco":"f1","si falla mucho":"f4"};
 function parseMD(md){
   md = md.replace(/\r/g,"");
   md.split(/^## +/m).slice(1).forEach(sec=>{
@@ -275,7 +275,10 @@ let S = Object.assign({opened:[],used:{},welcome:false}, JSON.parse(localStorage
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 let OFFSET = 0, TIME_OK = false;   // hora del servidor, no la del móvil
 const now = () => new Date(Date.now() + OFFSET);
-const unlockAt = d => new Date(YEAR, 11, d, OPEN_HOUR);
+// cada puerta puede tener su hora (campo «hora: 22:00» en la nota); si no, OPEN_HOUR
+const unlockAt = d => { const m = String((T.days[d]&&T.days[d].hour)||"").match(/^(\d{1,2})(?:[:.h](\d{2}))?/);
+  return new Date(YEAR, 11, d, m ? +m[1] : OPEN_HOUR, m && m[2] ? +m[2] : 0); };
+const hhmm = t => `${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}`;
 const isOpen = d => ELF || (TIME_OK && now() >= unlockAt(d));
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 
@@ -318,7 +321,7 @@ function tapDoor(d,el){
   if (!isOpen(d)){
     el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
     const days = Math.ceil((unlockAt(d)-now())/86400000);
-    toast(days<=1 ? `Paciencia… se abre a las ${OPEN_HOUR}:00` : `Paciencia… se abre el ${d} de diciembre (quedan ${days} días)`);
+    toast(days<=1 ? `Paciencia… se abre a las ${hhmm(unlockAt(d))}` : `Paciencia… se abre el ${d} de diciembre (quedan ${days} días)`);
     return;
   }
   if (!S.opened.includes(d)){ S.opened.push(d); save(); }
