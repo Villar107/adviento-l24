@@ -158,7 +158,11 @@ nav .badge{display:inline-block;min-width:18px;padding:1px 5px;margin-left:4px;b
 .qzres span{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:700;font-family:'DM Sans',sans-serif}
 .qzrev{margin-top:14px;font-size:14px;display:grid;gap:8px}
 .qzrev div{padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.06);border-left:3px solid #4f9a7d}
-.qzrev div.ko{border-left-color:#b23a52}.qzrev s{opacity:.6}
+.qzrev div.ko{border-left-color:#b23a52}
+.qzmsg{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--cream);color:var(--ink);text-align:left;animation:qzpop .3s}
+@keyframes qzpop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.qzmsg p{margin:0 0 10px;font-size:16px;line-height:1.4}
+.qzmsg .btn{display:block;margin-left:auto}.qzrev s{opacity:.6}
 .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-140%);z-index:80;background:var(--cream);color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:500;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .35s ease,visibility .35s;max-width:92vw;text-align:center;visibility:hidden}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 .elf{position:fixed;top:10px;left:10px;z-index:30;background:var(--gold);color:var(--ink);font:700 11px "DM Sans";padding:5px 9px;border-radius:999px}
@@ -418,10 +422,15 @@ function initScratch(){
 
 /* ---- quiz ---- */
 function parseQuiz(raw){
-  const qs = [], rest = [];
+  const qs = [], rest = [], intro = [];
   raw.split(String.fromCharCode(10)).forEach(l=>{
     const t = l.trim();
-    if (t.startsWith("? ")) qs.push({q:t.slice(2).trim(), opts:[], ok:-1});
+    if (t.startsWith("? ")) qs.push({q:t.slice(2).trim(), opts:[], msgs:[], ok:-1});
+    else if (!qs.length) { if (t) intro.push(t); }
+    else if (/^>\s*/.test(t) && !rest.length && qs[qs.length-1].opts.length){
+      const q = qs[qs.length-1], k = q.opts.length-1;
+      q.msgs[k] = ((q.msgs[k]||"") + " " + t.replace(/^>\s*/,"")).trim();
+    }
     else if (/^[-*]\s+/.test(t) && qs.length && !rest.length){
       const q = qs[qs.length-1], m = t.replace(/^[-*]\s+/,"");
       if (/\s\*$/.test(m)) q.ok = q.opts.length;
@@ -429,19 +438,19 @@ function parseQuiz(raw){
     } else if (!t) { if (rest.length) rest.push(l); }
     else if (qs.length) rest.push(l);
   });
-  return {qs: qs.filter(q=>q.opts.length), end: rest.join(String.fromCharCode(10)).trim()};
+  return {qs: qs.filter(q=>q.opts.length), end: rest.join(String.fromCharCode(10)).trim(), intro: intro.join(" ")};
 }
 function quizDay(d,o){
   const Q = parseQuiz(o.raw), n = Q.qs.length;
   S.quiz = S.quiz || {};
   card.innerHTML = head(o.ic,`${d} de diciembre`,KIND.quiz,o.title||"¿Cuánto me conoces?") +
-    `${o.label?`<p class="hint" style="margin-top:-6px">${esc(o.label)}</p>`:""}<div id="qz"></div>${closeBtn}`;
+    `${o.label?`<p class="hint" style="margin-top:-6px">${esc(o.label)}${Q.intro?`<br>${inline(Q.intro)}`:""}</p>`:(Q.intro?`<p class="hint" style="margin-top:-6px">${inline(Q.intro)}</p>`:"")}<div id="qz"></div>${closeBtn}`;
   show();
   const box = document.getElementById("qz");
   const result = r => {
     const pass = r.score*2 >= n;
     box.innerHTML = `<div class="qzres"><b>${r.score}<small>/${n}</small></b><span>${pass?"Aprobada":"Suspensa"}</span></div>
-      <div class="note"><div class="inner"><p>${inline((pass?o.pass:o.fail)||"")}</p>${Q.end?paras(Q.end):""}${T.sign?`<div class="sig">— ${esc(T.sign)}</div>`:""}</div></div>
+      <div class="note"><div class="inner">${(pass?o.pass:o.fail)?`<p>${inline(pass?o.pass:o.fail)}</p>`:""}${Q.end?paras(Q.end):""}${T.sign?`<div class="sig">— ${esc(T.sign)}</div>`:""}</div></div>
       <div class="qzrev">${Q.qs.map((q,i)=>`<div class="${r.ans[i]===q.ok?"ok":"ko"}"><i>${i+1}.</i> ${inline(q.q)}<br><b>${inline(q.opts[q.ok]||"")}</b>${r.ans[i]!==q.ok?` <s>${inline(q.opts[r.ans[i]]||"")}</s>`:""}</div>`).join("")}</div>`;
     if (pass) confetti();
   };
@@ -456,7 +465,12 @@ function quizDay(d,o){
       const k = +b.dataset.k; ans[i] = k;
       box.querySelectorAll(".qzo").forEach(x=>{ x.disabled = true; if (+x.dataset.k===q.ok) x.classList.add("ok"); });
       if (k!==q.ok) b.classList.add("ko");
-      setTimeout(()=>ask(i+1), 900);
+      if (q.msgs[k]){
+        const m = document.createElement("div"); m.className = "qzmsg";
+        m.innerHTML = `<p>${inline(q.msgs[k])}</p><button class="btn gold">Siguiente</button>`;
+        box.appendChild(m); m.querySelector("button").onclick = () => ask(i+1);
+        m.scrollIntoView({behavior:"smooth",block:"nearest"});
+      } else setTimeout(()=>ask(i+1), 900);
     });
   };
   ask(0);
