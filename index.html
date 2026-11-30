@@ -334,7 +334,11 @@ const head = (ic,line,kind,title) => `<button class="x" onclick="closeModal()">�
 const closeBtn = `<div class="actions"><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
 let CUR = 0;
 const show = () => { ov.classList.add("on"); if (CUR && !(D(CUR).t==="quiz" && !(S.quiz&&S.quiz[CUR]&&S.quiz[CUR].sent))) addReply(CUR); card.scrollTop = 0; };
-const wa = txt => window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,"_blank");
+// en el móvil abre la app de WhatsApp directamente (selector de contactos); en el ordenador, la web
+const MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const wa = txt => { const t = encodeURIComponent(txt);
+  if (MOBILE) location.href = `whatsapp://send?text=${t}`;
+  else window.open(`https://web.whatsapp.com/send?text=${t}`,"_blank"); };
 const plain = s => String(s||"").replace(/\*\*/g,"");
 
 /* ---- contestar a Dani en cada día ---- */
@@ -356,9 +360,9 @@ function addReply(d){
     const t = el.querySelector("textarea").value.trim();
     if (!pick && !t){ toast("Elige una reacción o escribe algo"); return; }
     const o = D(d);
-    wa(`Día ${d} del calendario · ${plain(o.title)}\n${[pick,t].filter(Boolean).join(" ")}`);
     S.replied = S.replied || {}; S.replied[d] = 1; save();
     toast("Ahora elige a Dani en WhatsApp");
+    wa(`Día ${d} del calendario · ${plain(o.title)}\n${[pick,t].filter(Boolean).join(" ")}`);
   };
   const acts = card.querySelectorAll(":scope > .actions"), last = acts[acts.length-1];
   if (last) card.insertBefore(el, last); else card.appendChild(el);
@@ -505,8 +509,9 @@ ${r.ans[i]===q.ok?"✅":"❌"} ${plain(q.opts[r.ans[i]])}${r.ans[i]!==q.ok?` (er
       box.innerHTML = top + `<div class="note"><div class="inner"><p>Ya está. Para ver qué te dice Dani, primero mándale tus respuestas.</p></div></div>
         <div class="actions"><button class="btn gold" id="qzsend">Mandarle mis respuestas</button></div>`;
       document.getElementById("qzsend").onclick = () => {
-        wa(summary(r)); r.sent = true; S.quiz[d] = r; save();
+        r.sent = true; S.quiz[d] = r; save();
         result(r); addReply(d); card.scrollTop = 0;
+        wa(summary(r));
       };
       return;
     }
@@ -619,8 +624,8 @@ function redeem(d){
   if (usedThisMonth()>=MAX_PER_MONTH || S.used[d]) return closeModal();
   S.used[d] = now().toISOString(); save();
   const o = D(d), txt = T.wa.replace("{vale}", `${o.ic} *${o.title}*`);
-  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,"_blank");
   closeModal(); renderWallet(); confetti(); toast("¡Vale canjeado! Ahora mándamelo por WhatsApp");
+  wa(txt);
 }
 
 /* ============ UI ============ */
