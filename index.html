@@ -236,7 +236,7 @@ let T = {days:{}, welcome:null, rules:[], sign:"", wa:"{vale}"};
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<i>$2</i>");
 const paras = s => s.trim().split(/\n\s*\n/).map(p=>`<p>${inline(p.trim()).replace(/\n/g,"<br>")}</p>`).join("");
-const FIELDS = {"tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail"};
+const FIELDS = {"tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail","deseos":"wish","si acierta todo":"f0","si falla poco":"f1","si falla mucho":"f4"};
 function parseMD(md){
   md = md.replace(/\r/g,"");
   md.split(/^## +/m).slice(1).forEach(sec=>{
@@ -447,10 +447,18 @@ function quizDay(d,o){
     `${o.label?`<p class="hint" style="margin-top:-6px">${esc(o.label)}${Q.intro?`<br>${inline(Q.intro)}`:""}</p>`:(Q.intro?`<p class="hint" style="margin-top:-6px">${inline(Q.intro)}</p>`:"")}<div id="qz"></div>${closeBtn}`;
   show();
   const box = document.getElementById("qz");
+  const verdict = r => {
+    const f = n - r.score, out = [];
+    if (o.wish) out.push((f===1 ? o.wish.replace("deseos","deseo") : o.wish).replace("{n}", f));
+    const t = f===0 ? o.f0 : f<=3 ? o.f1 : o.f4;
+    if (t) out.push(t);
+    if (!out.length) { const pf = (r.score*2>=n) ? o.pass : o.fail; if (pf) out.push(pf); }
+    return out.map(x=>`<p>${inline(x)}</p>`).join("");
+  };
   const result = r => {
     const pass = r.score*2 >= n;
     box.innerHTML = `<div class="qzres"><b>${r.score}<small>/${n}</small></b><span>${pass?"Aprobada":"Suspensa"}</span></div>
-      <div class="note"><div class="inner">${(pass?o.pass:o.fail)?`<p>${inline(pass?o.pass:o.fail)}</p>`:""}${Q.end?paras(Q.end):""}${T.sign?`<div class="sig">— ${esc(T.sign)}</div>`:""}</div></div>
+      <div class="note"><div class="inner">${verdict(r)}${Q.end?paras(Q.end):""}${T.sign?`<div class="sig">— ${esc(T.sign)}</div>`:""}</div></div>
       <div class="qzrev">${Q.qs.map((q,i)=>`<div class="${r.ans[i]===q.ok?"ok":"ko"}"><i>${i+1}.</i> ${inline(q.q)}<br><b>${inline(q.opts[q.ok]||"")}</b>${r.ans[i]!==q.ok?` <s>${inline(q.opts[r.ans[i]]||"")}</s>`:""}</div>`).join("")}</div>`;
     if (pass) confetti();
   };
