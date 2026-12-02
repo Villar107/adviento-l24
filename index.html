@@ -240,7 +240,7 @@ const LAYOUT = [
 const KIND = {vale:"un vale",nota:"una nota doblada",puzzle:"un puzzle",quiz:"un quiz",final:"el gran final"};
 
 /* ============ TEXTOS (desde textos.md) ============ */
-let T = {days:{}, welcome:null, rules:[], sign:"", wa:"{vale}"};
+let T = {days:{}, extras:{}, welcome:null, rules:[], sign:"", wa:"{vale}"};
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<i>$2</i>");
 const paras = s => s.trim().split(/\n\s*\n/).map(p=>`<p>${inline(p.trim()).replace(/\n/g,"<br>")}</p>`).join("");
@@ -256,14 +256,18 @@ function parseMD(md){
       else break;
     }
     o.raw = lines.join("\n").trim(); o.html = paras(o.raw);
+    const xm = name.match(/^d[ií]a\s+(\d+)\s+extra/);
     const dm = name.match(/^d[ií]a\s+(\d+)/);
-    if (dm) { o.t = (o.t||"nota").toLowerCase(); o.ic = o.ic||"🎁"; T.days[+dm[1]] = o; }
+    if (xm) { o.t = "vale"; o.extra = true; o.ic = o.ic||"🎁"; T.extras[+xm[1]] = o; }
+    else if (dm) { o.t = (o.t||"nota").toLowerCase(); o.ic = o.ic||"🎁"; T.days[+dm[1]] = o; }
     else if (name.startsWith("bienvenida")) T.welcome = o;
     else if (name.startsWith("reglas")) T.rules = o.raw.split("\n").filter(l=>/^\s*[-*]\s+/.test(l)).map(l=>inline(l.replace(/^\s*[-*]\s+/,"")));
     else if (name.startsWith("firma")) T.sign = o.raw;
     else if (name.startsWith("mensaje")) T.wa = o.raw;
   });
 }
+/* vales: id numérico = vale del día; "x17" = cupón extra del día 17 (no cuenta para el límite) */
+const V = id => String(id)[0]==="x" ? (T.extras[+String(id).slice(1)]||{t:"vale",ic:"🎁",title:"Cupón extra",html:"",extra:true}) : D(+id);
 const D = d => T.days[d] || {t:"nota",ic:"🎁",title:"Sorpresa",html:"<p>Muy pronto…</p>",raw:""};
 
 /* ============ STATE ============ */
@@ -371,6 +375,13 @@ function addReply(d){
   if (last) card.insertBefore(el, last); else card.appendChild(el);
 }
 
+function extraTicket(d){
+  const x = T.extras[d]; if (!x) return "";
+  return `<div class="bigticket" style="margin-top:16px"><div class="lbl">Y además… cupón extra</div>
+    <h3>${x.ic} ${esc(x.title||"")}</h3><div class="d">${x.html}</div>
+    <div class="fine">${x.fine?esc(x.fine)+" · ":""}No cuenta para los ${MAX_PER_MONTH} del mes</div></div>
+    <p class="hint">Se ha guardado en <b>Tus vales</b>.</p>`;
+}
 function openWelcome(){
   const w = T.welcome || {title:"Antes de nada…",html:""};
   CUR = 0;
@@ -396,7 +407,8 @@ function openDay(d){
     card.innerHTML = head(o.ic,line,KIND.nota,o.title||"") + `
     <div class="note folded" onclick="this.classList.remove('folded')">
       <div class="tap">💌 Toca para desdoblarla</div>
-      <div class="inner">${o.label?`<div class="lbl">${esc(o.label)}</div>`:""}${o.html}</div></div>${closeBtn}`;
+      <div class="inner">${o.label?`<div class="lbl">${esc(o.label)}</div>`:""}${o.html}</div></div>${extraTicket(d)}${closeBtn}`;
+    if (T.extras[d]) confetti();
   }
   show();
 }
@@ -596,9 +608,10 @@ function buildPuzzle(src, d){
 
 /* ============ WALLET ============ */
 const monthKey = (dt=now()) => dt.getFullYear()+"-"+dt.getMonth();
-const usedThisMonth = () => Object.values(S.used).filter(u=>monthKey(new Date(u))===monthKey()).length;
+const usedThisMonth = () => Object.entries(S.used).filter(([k,u])=>k[0]!=="x" && monthKey(new Date(u))===monthKey()).length;
 function renderWallet(){
-  const vales = S.opened.filter(d=>D(d).t==="vale").sort((a,b)=>a-b);
+  const vales = [];
+  [...S.opened].sort((a,b)=>a-b).forEach(d=>{ if (D(d).t==="vale") vales.push(d); if (T.extras[d]) vales.push("x"+d); });
   const avail = vales.filter(d=>!S.used[d]);
   document.getElementById("badge").textContent = avail.length;
   const u = usedThisMonth(), left = MAX_PER_MONTH-u, nm = MESES[(now().getMonth()+1)%12];
@@ -607,26 +620,27 @@ function renderWallet(){
   const w = document.getElementById("wallet");
   if (!vales.length){ w.innerHTML = `<div class="empty">Todavía no tienes vales…<br>ve abriendo puertas</div>`; return; }
   w.innerHTML = [...avail, ...vales.filter(d=>S.used[d])].map(d=>{
-    const o = D(d), used = S.used[d], ud = used && new Date(used);
+    const o = V(d), used = S.used[d], ud = used && new Date(used), lim = !o.extra && left<=0;
     return `<div class="ticket ${used?"used":""}"><div class="stub">${o.ic}</div><div class="body">
-      <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div>
+      <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div>${o.extra?`<p class="d" style="font-size:12px"><b>Cupón extra</b> · no cuenta para los ${MAX_PER_MONTH} del mes</p>`:""}
       ${used ? `<span class="stamp">Canjeado · ${ud.getDate()} ${MESES[ud.getMonth()].slice(0,3)}</span>`
-             : `<button class="btn pri" ${left<=0||now()>VALID_UNTIL?"disabled":""} onclick="askRedeem(${d})">Canjear</button>`}
+             : `<button class="btn pri" ${lim||now()>VALID_UNTIL?"disabled":""} onclick="askRedeem('${d}')">Canjear</button>`}
     </div></div>`;
   }).join("");
 }
 function askRedeem(d){
-  const o = D(d), left = MAX_PER_MONTH-usedThisMonth()-1;
+  const o = V(d), left = MAX_PER_MONTH-usedThisMonth()-(o.extra?0:1);
   card.innerHTML = head(o.ic,"canjear","un vale",o.title||"") + `
     <p style="color:#dbe4e8;line-height:1.5;margin:0;font-size:16px">¿Lo quieres ya? <b>Venga va, mándamelo en un mensaje</b><br>
-    <span style="color:#9fb2bc;font-size:14px">Después de este te quedarán ${left} canje${left===1?"":"s"} este mes.</span></p>
-    <div class="actions"><button class="btn gold" onclick="redeem(${d})">Venga va, mándamelo</button><button class="btn ghost" onclick="closeModal()">Mejor otro día</button></div>`;
+    <span style="color:#9fb2bc;font-size:14px">${o.extra?"Este es extra: no gasta ninguno de tus canjes del mes.":`Después de este te quedarán ${left} canje${left===1?"":"s"} este mes.`}</span></p>
+    <div class="actions"><button class="btn gold" onclick="redeem('${d}')">Venga va, mándamelo</button><button class="btn ghost" onclick="closeModal()">Mejor otro día</button></div>`;
   show();
 }
 function redeem(d){
-  if (usedThisMonth()>=MAX_PER_MONTH || S.used[d]) return closeModal();
+  const o0 = V(d);
+  if ((!o0.extra && usedThisMonth()>=MAX_PER_MONTH) || S.used[d]) return closeModal();
   S.used[d] = now().toISOString(); save();
-  const o = D(d), txt = T.wa.replace("{vale}", `${o.ic} *${o.title}*`);
+  const o = V(d), txt = T.wa.replace("{vale}", `${o.ic} *${o.title}*`);
   closeModal(); renderWallet(); confetti(); toast("¡Vale canjeado! Ahora mándamelo por WhatsApp");
   wa(txt);
 }
