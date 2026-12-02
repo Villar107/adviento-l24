@@ -382,13 +382,13 @@ function extraTicket(d){
   const x = T.extras[d]; if (!x) return "";
   return `<div class="bigticket" style="margin-top:16px"><div class="lbl">Y además… cupón extra</div>
     <h3>${x.ic} ${esc(x.title||"")}</h3><div class="d">${x.html}</div>
-    <div class="fine">${x.fine?esc(x.fine)+" · ":""}Sin límite de canjes</div></div>
+    <div class="fine">${x.fine?inline(x.fine)+" · ":""}Sin límite de canjes</div></div>
     <p class="hint">Se ha guardado en <b>Tus vales</b>.</p>`;
 }
 function openRulesNotice(){
   const n = T.notice; CUR = 0;
   card.innerHTML = head("📜","novedad","reglas actualizadas",n.title||"Reglas actualizadas") + `
-    <div class="note"><div class="inner">${n.label?`<div class="lbl">${esc(n.label)}</div>`:""}${n.html}${T.sign?`<div class="sig">— ${esc(T.sign)}</div>`:""}</div></div>
+    <div class="note"><div class="inner">${n.label?`<div class="lbl">${inline(n.label)}</div>`:""}${n.html}${T.sign?`<div class="sig">— ${esc(T.sign)}</div>`:""}</div></div>
     <div class="actions"><button class="btn gold" onclick="closeModal();go('reglas')">Ver todas las reglas</button><button class="btn soft" onclick="closeModal()">Entendido</button></div>`;
   show(); S.rulesVer = T.rulesVer; save();
 }
@@ -406,7 +406,7 @@ function openDay(d){
   if (o.t==="vale"){
     card.innerHTML = head(o.ic,line,KIND.vale,"Te ha tocado…") + `
     <div class="bigticket"><div class="lbl">Vale canjeable · nº ${String(d).padStart(2,"0")}</div>
-      <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div><div class="fine">${o.fine?esc(o.fine)+" · ":""}Válido hasta el 31/12/2027</div></div>
+      <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div><div class="fine">${o.fine?inline(o.fine)+" · ":""}Válido hasta el 31/12/2027</div></div>
     <p class="hint">Se ha guardado en <b>Tus vales</b>. Canjéalo cuando quieras. <b>${TAG(o)}</b>.</p>
     <div class="actions"><button class="btn gold" onclick="closeModal();go('vales')">Ver mis vales</button><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
     confetti();
@@ -417,7 +417,7 @@ function openDay(d){
     card.innerHTML = head(o.ic,line,KIND.nota,o.title||"") + `
     <div class="note folded" onclick="this.classList.remove('folded')">
       <div class="tap">💌 Toca para desdoblarla</div>
-      <div class="inner">${o.label?`<div class="lbl">${esc(o.label)}</div>`:""}${o.html}</div></div>${extraTicket(d)}${closeBtn}`;
+      <div class="inner">${o.label?`<div class="lbl">${inline(o.label)}</div>`:""}${o.html}</div></div>${extraTicket(d)}${closeBtn}`;
     if (T.extras[d]) confetti();
   }
   show();
@@ -513,7 +513,7 @@ function quizDay(d,o){
   const Q = parseQuiz(o.raw), n = Q.qs.length;
   S.quiz = S.quiz || {};
   card.innerHTML = head(o.ic,`${d} de diciembre`,KIND.quiz,o.title||"¿Cuánto me conoces?") +
-    `${o.label?`<p class="hint" style="margin-top:-6px">${esc(o.label)}${Q.intro?`<br>${inline(Q.intro)}`:""}</p>`:(Q.intro?`<p class="hint" style="margin-top:-6px">${inline(Q.intro)}</p>`:"")}<div id="qz"></div>${closeBtn}`;
+    `${o.label?`<p class="hint" style="margin-top:-6px">${inline(o.label)}${Q.intro?`<br>${inline(Q.intro)}`:""}</p>`:(Q.intro?`<p class="hint" style="margin-top:-6px">${inline(Q.intro)}</p>`:"")}<div id="qz"></div>${closeBtn}`;
   show();
   const box = document.getElementById("qz");
   const verdict = r => {
