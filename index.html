@@ -683,6 +683,11 @@ function confetti(n=70){
 
 /* ============ ARRANQUE ============ */
 render(); tickCD(); setInterval(tickCD,1000);
+/* si vuelve a una pestaña vieja (más de 20 min), recarga para ver lo último (textos, avisos) */
+const LOADED = Date.now();
+const stale = () => Date.now()-LOADED > 20*60*1000 && !ov.classList.contains("on");
+document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible" && stale()) location.reload(); });
+addEventListener("pageshow", e=>{ if (e.persisted && stale()) location.reload(); });
 fetch("d.dat?v="+Date.now(), {cache:"no-store"}).then(r=>{
   if(!r.ok) throw 0;
   const sd = Date.parse(r.headers.get("Date")||"");
