@@ -226,7 +226,7 @@ nav .badge{display:inline-block;min-width:18px;padding:1px 5px;margin-left:4px;b
 /* ============ CONFIG ============ */
 const YEAR = 2026;              // diciembre de este año
 const OPEN_HOUR = 7;            // las puertas se abren a las 7:00
-const MAX_PER_MONTH = 3;
+const MAX_PER_MONTH = 2;          // solo para vales con «gasto: sí» (10 € o más); el resto, sin límite
 const VALID_UNTIL = new Date(2027, 11, 31, 23, 59);
 const ELF_SIG = "4IzbulGc";     // modo prueba (ver notas de Dani)
 const PUZZLE_IMG = "puzzle.jpg";
@@ -240,11 +240,11 @@ const LAYOUT = [
 const KIND = {vale:"un vale",nota:"una nota doblada",puzzle:"un puzzle",quiz:"un quiz",final:"el gran final"};
 
 /* ============ TEXTOS (desde textos.md) ============ */
-let T = {days:{}, extras:{}, welcome:null, rules:[], sign:"", wa:"{vale}"};
+let T = {days:{}, extras:{}, welcome:null, rules:[], rulesVer:"", notice:null, sign:"", wa:"{vale}"};
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<i>$2</i>");
 const paras = s => s.trim().split(/\n\s*\n/).map(p=>`<p>${inline(p.trim()).replace(/\n/g,"<br>")}</p>`).join("");
-const FIELDS = {"tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail","deseos":"wish","hora":"hour","si acierta todo":"f0","si falla poco":"f1","si falla mucho":"f4"};
+const FIELDS = {"tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail","deseos":"wish","hora":"hour","gasto":"spend","versión":"ver","version":"ver","si acierta todo":"f0","si falla poco":"f1","si falla mucho":"f4"};
 function parseMD(md){
   md = md.replace(/\r/g,"");
   md.split(/^## +/m).slice(1).forEach(sec=>{
@@ -261,13 +261,16 @@ function parseMD(md){
     if (xm) { o.t = "vale"; o.extra = true; o.ic = o.ic||"🎁"; T.extras[+xm[1]] = o; }
     else if (dm) { o.t = (o.t||"nota").toLowerCase(); o.ic = o.ic||"🎁"; T.days[+dm[1]] = o; }
     else if (name.startsWith("bienvenida")) T.welcome = o;
-    else if (name.startsWith("reglas")) T.rules = o.raw.split("\n").filter(l=>/^\s*[-*]\s+/.test(l)).map(l=>inline(l.replace(/^\s*[-*]\s+/,"")));
+    else if (name.startsWith("aviso")) T.notice = o;
+    else if (name.startsWith("reglas")) T.rulesVer = o.ver||"", T.rules = o.raw.split("\n").filter(l=>/^\s*[-*]\s+/.test(l)).map(l=>inline(l.replace(/^\s*[-*]\s+/,"")));
     else if (name.startsWith("firma")) T.sign = o.raw;
     else if (name.startsWith("mensaje")) T.wa = o.raw;
   });
 }
 /* vales: id numérico = vale del día; "x17" = cupón extra del día 17 (no cuenta para el límite) */
 const V = id => String(id)[0]==="x" ? (T.extras[+String(id).slice(1)]||{t:"vale",ic:"🎁",title:"Cupón extra",html:"",extra:true}) : D(+id);
+const SPEND = o => !o.extra && /^s[ií]/i.test(String(o.spend||""));
+const TAG = o => o.extra ? "Cupón extra · sin límite" : SPEND(o) ? `Plan con gasto · cuenta para los ${MAX_PER_MONTH} del mes` : "Gratis o casi · sin límite";
 const D = d => T.days[d] || {t:"nota",ic:"🎁",title:"Sorpresa",html:"<p>Muy pronto…</p>",raw:""};
 
 /* ============ STATE ============ */
@@ -379,8 +382,15 @@ function extraTicket(d){
   const x = T.extras[d]; if (!x) return "";
   return `<div class="bigticket" style="margin-top:16px"><div class="lbl">Y además… cupón extra</div>
     <h3>${x.ic} ${esc(x.title||"")}</h3><div class="d">${x.html}</div>
-    <div class="fine">${x.fine?esc(x.fine)+" · ":""}No cuenta para los ${MAX_PER_MONTH} del mes</div></div>
+    <div class="fine">${x.fine?esc(x.fine)+" · ":""}Sin límite de canjes</div></div>
     <p class="hint">Se ha guardado en <b>Tus vales</b>.</p>`;
+}
+function openRulesNotice(){
+  const n = T.notice; CUR = 0;
+  card.innerHTML = head("📜","novedad","reglas actualizadas",n.title||"Reglas actualizadas") + `
+    <div class="note"><div class="inner">${n.label?`<div class="lbl">${esc(n.label)}</div>`:""}${n.html}${T.sign?`<div class="sig">— ${esc(T.sign)}</div>`:""}</div></div>
+    <div class="actions"><button class="btn gold" onclick="closeModal();go('reglas')">Ver todas las reglas</button><button class="btn soft" onclick="closeModal()">Entendido</button></div>`;
+  show(); S.rulesVer = T.rulesVer; save();
 }
 function openWelcome(){
   const w = T.welcome || {title:"Antes de nada…",html:""};
@@ -388,7 +398,7 @@ function openWelcome(){
   card.innerHTML = head("💌","para ti","léeme primero",w.title||"Antes de nada…") + `
     <div class="note"><div class="inner">${w.html}${T.sign?`<div class="sig">— ${esc(T.sign)}</div>`:""}</div></div>
     <div class="actions"><button class="btn gold" onclick="closeModal()">Vamos allá</button></div>`;
-  show(); S.welcome = true; save();
+  show(); S.welcome = true; S.rulesVer = T.rulesVer; save();
 }
 function openDay(d){
   const o = D(d), line = `${d} de diciembre`;
@@ -397,7 +407,7 @@ function openDay(d){
     card.innerHTML = head(o.ic,line,KIND.vale,"Te ha tocado…") + `
     <div class="bigticket"><div class="lbl">Vale canjeable · nº ${String(d).padStart(2,"0")}</div>
       <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div><div class="fine">${o.fine?esc(o.fine)+" · ":""}Válido hasta el 31/12/2027</div></div>
-    <p class="hint">Se ha guardado en <b>Tus vales</b>. Canjéalo cuando quieras (máx. ${MAX_PER_MONTH} al mes).</p>
+    <p class="hint">Se ha guardado en <b>Tus vales</b>. Canjéalo cuando quieras. <b>${TAG(o)}</b>.</p>
     <div class="actions"><button class="btn gold" onclick="closeModal();go('vales')">Ver mis vales</button><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
     confetti();
   } else if (o.t==="puzzle") { puzzleDay(d,o); return; }
@@ -608,7 +618,7 @@ function buildPuzzle(src, d){
 
 /* ============ WALLET ============ */
 const monthKey = (dt=now()) => dt.getFullYear()+"-"+dt.getMonth();
-const usedThisMonth = () => Object.entries(S.used).filter(([k,u])=>k[0]!=="x" && monthKey(new Date(u))===monthKey()).length;
+const usedThisMonth = () => Object.entries(S.used).filter(([k,u])=>SPEND(V(k)) && monthKey(new Date(u))===monthKey()).length;
 function renderWallet(){
   const vales = [];
   [...S.opened].sort((a,b)=>a-b).forEach(d=>{ if (D(d).t==="vale") vales.push(d); if (T.extras[d]) vales.push("x"+d); });
@@ -616,29 +626,29 @@ function renderWallet(){
   document.getElementById("badge").textContent = avail.length;
   const u = usedThisMonth(), left = MAX_PER_MONTH-u, nm = MESES[(now().getMonth()+1)%12];
   document.getElementById("meter").innerHTML = `<div class="dots">${[...Array(MAX_PER_MONTH).keys()].map(i=>`<span class="${i<u?"f":""}">${i<u?"✓":""}</span>`).join("")}</div>
-    <p>${left>0 ? `Te quedan <b>${left}</b> canje${left>1?"s":""} este mes.` : `Ya has usado tus ${MAX_PER_MONTH} de este mes. El 1 de ${nm} se recargan`}</p>`;
+    <p>${left>0 ? `Planes con gasto: te quedan <b>${left}</b> este mes.` : `Ya has usado tus ${MAX_PER_MONTH} planes con gasto de este mes. El 1 de ${nm} se recargan.`}<br><span style="color:#9fb2bc;font-size:12.5px">Los que son gratis o casi (menos de 10 €) no tienen límite.</span></p>`;
   const w = document.getElementById("wallet");
   if (!vales.length){ w.innerHTML = `<div class="empty">Todavía no tienes vales…<br>ve abriendo puertas</div>`; return; }
   w.innerHTML = [...avail, ...vales.filter(d=>S.used[d])].map(d=>{
-    const o = V(d), used = S.used[d], ud = used && new Date(used), lim = !o.extra && left<=0;
+    const o = V(d), used = S.used[d], ud = used && new Date(used), lim = SPEND(o) && left<=0;
     return `<div class="ticket ${used?"used":""}"><div class="stub">${o.ic}</div><div class="body">
-      <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div>${o.extra?`<p class="d" style="font-size:12px"><b>Cupón extra</b> · no cuenta para los ${MAX_PER_MONTH} del mes</p>`:""}
+      <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div><p class="d" style="font-size:12px"><b>${TAG(o)}</b></p>
       ${used ? `<span class="stamp">Canjeado · ${ud.getDate()} ${MESES[ud.getMonth()].slice(0,3)}</span>`
              : `<button class="btn pri" ${lim||now()>VALID_UNTIL?"disabled":""} onclick="askRedeem('${d}')">Canjear</button>`}
     </div></div>`;
   }).join("");
 }
 function askRedeem(d){
-  const o = V(d), left = MAX_PER_MONTH-usedThisMonth()-(o.extra?0:1);
+  const o = V(d), left = MAX_PER_MONTH-usedThisMonth()-(SPEND(o)?1:0);
   card.innerHTML = head(o.ic,"canjear","un vale",o.title||"") + `
     <p style="color:#dbe4e8;line-height:1.5;margin:0;font-size:16px">¿Lo quieres ya? <b>Venga va, mándamelo en un mensaje</b><br>
-    <span style="color:#9fb2bc;font-size:14px">${o.extra?"Este es extra: no gasta ninguno de tus canjes del mes.":`Después de este te quedarán ${left} canje${left===1?"":"s"} este mes.`}</span></p>
+    <span style="color:#9fb2bc;font-size:14px">${!SPEND(o)?`Este es gratis o casi: no gasta ninguno de tus ${MAX_PER_MONTH} del mes.`:`Es un plan con gasto. Después de este te quedarán ${left} este mes.`}</span></p>
     <div class="actions"><button class="btn gold" onclick="redeem('${d}')">Venga va, mándamelo</button><button class="btn ghost" onclick="closeModal()">Mejor otro día</button></div>`;
   show();
 }
 function redeem(d){
   const o0 = V(d);
-  if ((!o0.extra && usedThisMonth()>=MAX_PER_MONTH) || S.used[d]) return closeModal();
+  if ((SPEND(o0) && usedThisMonth()>=MAX_PER_MONTH) || S.used[d]) return closeModal();
   S.used[d] = now().toISOString(); save();
   const o = V(d), txt = T.wa.replace("{vale}", `${o.ic} *${o.title}*`);
   closeModal(); renderWallet(); confetti(); toast("¡Vale canjeado! Ahora mándamelo por WhatsApp");
@@ -688,6 +698,7 @@ fetch("d.dat?v="+Date.now(), {cache:"no-store"}).then(r=>{
   if (ELF && params.get("dia")) { const d = +params.get("dia"); if(!S.opened.includes(d)){S.opened.push(d);save();} openDay(d); render(); if (params.get("abrir")) document.querySelector(".note.folded")?.click(); }
   else if (ELF && params.get("ver")) go(params.get("ver"));
   else if (!S.welcome || params.get("bienvenida")) openWelcome();
+  else if (T.notice && T.rulesVer && (S.rulesVer !== T.rulesVer || (ELF && params.get("avisoreglas")))) openRulesNotice();
 }).catch(()=>toast("Uy, no ha cargado. Mira que tengas internet y recarga la página"));
 </script>
 </body>
