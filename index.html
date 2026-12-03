@@ -83,7 +83,7 @@ nav .badge{display:inline-block;min-width:18px;padding:1px 5px;margin-left:4px;b
 .ticket .d p{margin:0 0 4px}
 .ticket::before,.ticket::after{content:"";position:absolute;left:64px;width:20px;height:20px;border-radius:50%;background:var(--night2)}
 .ticket::before{top:-10px}.ticket::after{bottom:-10px}
-.ticket.used{opacity:.55}.ticket.used .stub{background:#d9d2c5;filter:grayscale(1)}
+.ticket.used{opacity:.55}.ticket.used h3,.ticket.used .d{text-decoration:line-through;text-decoration-thickness:2px}.ticket.used .stub{background:#d9d2c5;filter:grayscale(1)}
 .stamp{display:inline-block;transform:rotate(-6deg);border:2px solid var(--berry);color:var(--berry);font-weight:700;font-size:12px;letter-spacing:.1em;padding:3px 8px;border-radius:6px;text-transform:uppercase}
 .btn{border:0;border-radius:999px;padding:10px 18px;font:700 14px "DM Sans";cursor:pointer}
 .btn.pri{background:var(--night);color:var(--cream)}
@@ -635,9 +635,9 @@ function renderWallet(){
   const ticket = d => {
     const o = V(d), R = o.t==="regalo", used = S.used[d], ud = used && new Date(used), lim = SPEND(o) && left<=0;
     return `<div class="ticket ${used?"used":""}"><div class="stub">${o.ic}</div><div class="body">
-      <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div><p class="d" style="font-size:12px"><b>${TAG(o)}</b></p>
+      <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div><p class="d" style="font-size:12px"><b>${TAG(o)}</b></p>${!used&&lim?`<p class="d" style="font-size:12px;color:var(--berry)"><b>Ya has llegado al límite mensual</b></p>`:""}
       ${used ? `<span class="stamp">${R?"Ya es tuyo":"Canjeado"} · ${ud.getDate()} ${MESES[ud.getMonth()].slice(0,3)}</span>`
-             : `<button class="btn pri" ${lim||now()>VALID_UNTIL?"disabled":""} onclick="askRedeem('${d}')">${R?"¡Vamos a por él!":"Canjear"}</button>`}
+             : `<button class="btn pri" ${now()>VALID_UNTIL?"disabled":""} onclick="askRedeem('${d}')">${R?"¡Vamos a por él!":"Canjear"}</button>`}
     </div></div>`;
   };
   const g = document.getElementById("gifts");
@@ -646,6 +646,14 @@ function renderWallet(){
   w.innerHTML = vales.length ? order(vales).map(ticket).join("") : `<div class="empty">Todavía no tienes vales…<br>ve abriendo puertas</div>`;
 }
 function askRedeem(d){
+  if (SPEND(V(d)) && usedThisMonth()>=MAX_PER_MONTH){
+    const o = V(d), nm = MESES[(now().getMonth()+1)%12];
+    card.innerHTML = head(o.ic,"canjear","límite mensual","Ya has llegado al límite mensual") + `
+      <p style="color:#dbe4e8;line-height:1.5;margin:0;font-size:16px">Este mes ya has canjeado tus <b>${MAX_PER_MONTH} planes con gasto</b>. Este te lo guardo para el mes que viene: el <b>1 de ${nm}</b> se recargan.<br>
+      <span style="color:#9fb2bc;font-size:14px">Mientras, los gratis o casi y los regalos los puedes usar sin límite.</span></p>
+      <div class="actions"><button class="btn soft" onclick="closeModal()">Vale, me espero</button></div>`;
+    show(); return;
+  }
   const o = V(d), left = MAX_PER_MONTH-usedThisMonth()-(SPEND(o)?1:0);
   const R = o.t==="regalo";
   card.innerHTML = head(o.ic,R?"tu regalo":"canjear",R?"vamos a por él":"un vale",o.title||"") + `
