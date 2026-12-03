@@ -237,7 +237,7 @@ const LAYOUT = [
  [7,""],[15,""],[3,"w2"],[11,"h2"],[1,"w2"],[20,""],[24,"w2 h2 big"],[5,""],[18,""],
  [9,""],[13,"w2"],[2,""],[22,""],[16,""],[8,"w2"],[12,""],[19,"h2"],[4,""],[21,""],[6,"w2"],[14,""],[10,""],[23,"w2"],[17,""]
 ];
-const KIND = {vale:"un vale",nota:"una nota doblada",puzzle:"un puzzle",quiz:"un quiz",final:"el gran final"};
+const KIND = {vale:"un vale",regalo:"un regalo sorpresa",nota:"una nota doblada",puzzle:"un puzzle",quiz:"un quiz",final:"el gran final"};
 
 /* ============ TEXTOS (desde textos.md) ============ */
 let T = {days:{}, extras:{}, welcome:null, rules:[], rulesVer:"", notice:null, sign:"", wa:"{vale}"};
@@ -269,8 +269,8 @@ function parseMD(md){
 }
 /* vales: id numérico = vale del día; "x17" = cupón extra del día 17 (no cuenta para el límite) */
 const V = id => String(id)[0]==="x" ? (T.extras[+String(id).slice(1)]||{t:"vale",ic:"🎁",title:"Cupón extra",html:"",extra:true}) : D(+id);
-const SPEND = o => !o.extra && /^s[ií]/i.test(String(o.spend||""));
-const TAG = o => o.extra ? "Cupón extra · sin límite" : SPEND(o) ? `Plan con gasto · cuenta para los ${MAX_PER_MONTH} del mes` : "Gratis o casi · sin límite";
+const SPEND = o => !o.extra && o.t!=="regalo" && /^s[ií]/i.test(String(o.spend||""));
+const TAG = o => o.t==="regalo" ? "Regalo sorpresa · no cuenta como vale" : o.extra ? "Cupón extra · sin límite" : SPEND(o) ? `Plan con gasto · cuenta para los ${MAX_PER_MONTH} del mes` : "Gratis o casi · sin límite";
 const D = d => T.days[d] || {t:"nota",ic:"🎁",title:"Sorpresa",html:"<p>Muy pronto…</p>",raw:""};
 
 /* ============ STATE ============ */
@@ -403,11 +403,12 @@ function openWelcome(){
 function openDay(d){
   const o = D(d), line = `${d} de diciembre`;
   CUR = d;
-  if (o.t==="vale"){
-    card.innerHTML = head(o.ic,line,KIND.vale,"Te ha tocado…") + `
-    <div class="bigticket"><div class="lbl">Vale canjeable · nº ${String(d).padStart(2,"0")}</div>
-      <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div><div class="fine">${o.fine?inline(o.fine)+" · ":""}Válido hasta el 31/12/2027</div></div>
-    <p class="hint">Se ha guardado en <b>Tus vales</b>. Canjéalo cuando quieras. <b>${TAG(o)}</b>.</p>
+  if (o.t==="vale" || o.t==="regalo"){
+    const R = o.t==="regalo";
+    card.innerHTML = head(o.ic,line,R?KIND.regalo:KIND.vale,R?"¡Sorpresa!":"Te ha tocado…") + `
+    <div class="bigticket"><div class="lbl">${R?"Regalo sorpresa · no es un vale":`Vale canjeable · nº ${String(d).padStart(2,"0")}`}</div>
+      <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div><div class="fine">${o.fine?inline(o.fine)+(R?"":" · "):""}${R?"":"Válido hasta el 31/12/2027"}</div></div>
+    <p class="hint">${R?`Te lo guardo en <b>Tus vales</b> para que me avises cuando quieras ir. <b>No cuenta como vale</b> ni gasta ninguno de tus ${MAX_PER_MONTH} del mes.`:`Se ha guardado en <b>Tus vales</b>. Canjéalo cuando quieras. <b>${TAG(o)}</b>.`}</p>
     <div class="actions"><button class="btn gold" onclick="closeModal();go('vales')">Ver mis vales</button><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
     confetti();
   } else if (o.t==="puzzle") { puzzleDay(d,o); return; }
@@ -621,7 +622,7 @@ const monthKey = (dt=now()) => dt.getFullYear()+"-"+dt.getMonth();
 const usedThisMonth = () => Object.entries(S.used).filter(([k,u])=>SPEND(V(k)) && monthKey(new Date(u))===monthKey()).length;
 function renderWallet(){
   const vales = [];
-  [...S.opened].sort((a,b)=>a-b).forEach(d=>{ if (D(d).t==="vale") vales.push(d); if (T.extras[d]) vales.push("x"+d); });
+  [...S.opened].sort((a,b)=>a-b).forEach(d=>{ if (D(d).t==="vale" || D(d).t==="regalo") vales.push(d); if (T.extras[d]) vales.push("x"+d); });
   const avail = vales.filter(d=>!S.used[d]);
   document.getElementById("badge").textContent = avail.length;
   const u = usedThisMonth(), left = MAX_PER_MONTH-u, nm = MESES[(now().getMonth()+1)%12];
@@ -634,15 +635,16 @@ function renderWallet(){
     return `<div class="ticket ${used?"used":""}"><div class="stub">${o.ic}</div><div class="body">
       <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div><p class="d" style="font-size:12px"><b>${TAG(o)}</b></p>
       ${used ? `<span class="stamp">Canjeado · ${ud.getDate()} ${MESES[ud.getMonth()].slice(0,3)}</span>`
-             : `<button class="btn pri" ${lim||now()>VALID_UNTIL?"disabled":""} onclick="askRedeem('${d}')">Canjear</button>`}
+             : `<button class="btn pri" ${lim||now()>VALID_UNTIL?"disabled":""} onclick="askRedeem('${d}')">${o.t==="regalo"?"¡Vamos a por él!":"Canjear"}</button>`}
     </div></div>`;
   }).join("");
 }
 function askRedeem(d){
   const o = V(d), left = MAX_PER_MONTH-usedThisMonth()-(SPEND(o)?1:0);
-  card.innerHTML = head(o.ic,"canjear","un vale",o.title||"") + `
-    <p style="color:#dbe4e8;line-height:1.5;margin:0;font-size:16px">¿Lo quieres ya? <b>Venga va, mándamelo en un mensaje</b><br>
-    <span style="color:#9fb2bc;font-size:14px">${!SPEND(o)?`Este es gratis o casi: no gasta ninguno de tus ${MAX_PER_MONTH} del mes.`:`Es un plan con gasto. Después de este te quedarán ${left} este mes.`}</span></p>
+  const R = o.t==="regalo";
+  card.innerHTML = head(o.ic,R?"tu regalo":"canjear",R?"vamos a por él":"un vale",o.title||"") + `
+    <p style="color:#dbe4e8;line-height:1.5;margin:0;font-size:16px">${R?"¿Vamos ya?":"¿Lo quieres ya?"} <b>Venga va, mándamelo en un mensaje</b><br>
+    <span style="color:#9fb2bc;font-size:14px">${R?"Es un regalo: no cuenta como vale ni gasta nada del mes.":!SPEND(o)?`Este es gratis o casi: no gasta ninguno de tus ${MAX_PER_MONTH} del mes.`:`Es un plan con gasto. Después de este te quedarán ${left} este mes.`}</span></p>
     <div class="actions"><button class="btn gold" onclick="redeem('${d}')">Venga va, mándamelo</button><button class="btn ghost" onclick="closeModal()">Mejor otro día</button></div>`;
   show();
 }
@@ -650,8 +652,12 @@ function redeem(d){
   const o0 = V(d);
   if ((SPEND(o0) && usedThisMonth()>=MAX_PER_MONTH) || S.used[d]) return closeModal();
   S.used[d] = now().toISOString(); save();
-  const o = V(d), txt = T.wa.replace("{vale}", `${o.ic} *${o.title}*`);
-  closeModal(); renderWallet(); confetti(); toast("¡Vale canjeado! Ahora mándamelo por WhatsApp");
+  const o = V(d), txt = o.t==="regalo" ? `¡Quiero ir a por mi regalo sorpresa!
+
+${o.ic} *${o.title}*
+
+¿Cuándo vamos?` : T.wa.replace("{vale}", `${o.ic} *${o.title}*`);
+  closeModal(); renderWallet(); confetti(); toast(o.t==="regalo" ? "¡Hecho! Ahora mándamelo por WhatsApp" : "¡Vale canjeado! Ahora mándamelo por WhatsApp");
   wa(txt);
 }
 
