@@ -144,6 +144,11 @@ nav .badge{display:inline-block;min-width:18px;padding:1px 5px;margin-left:4px;b
 .pzbar{display:flex;justify-content:space-between;font-size:13px;color:#c4d1d8;margin:10px 2px 8px}
 .pzbar b{color:var(--gold2)}
 
+.picks{display:grid;gap:12px;margin-top:10px}
+.pickc{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:var(--cream);color:var(--ink);border-radius:18px;padding:16px 16px 14px;text-align:left;border:3px solid transparent;transition:transform .15s,border-color .15s}
+.pickc.on{border-color:var(--gold);transform:scale(1.02);box-shadow:0 0 0 6px rgba(232,184,92,.2)}
+.pickc .pic{font-size:34px}.pickc h3{font-family:Fraunces,serif;font-size:21px;margin:4px 0 6px}
+.pickc .d{color:var(--muted);font-size:14px;line-height:1.45}.pickc .d p{margin:0 0 6px}
 .hide{display:none!important}
 .qzbar{display:flex;justify-content:space-between;font-size:13px;color:#c4d1d8;margin:6px 2px 10px}
 .qzbar b{color:var(--gold2)}
@@ -241,11 +246,11 @@ const LAYOUT = [
 const KIND = {vale:"un vale",regalo:"un regalo sorpresa",nota:"una nota doblada",puzzle:"un puzzle",quiz:"un quiz",final:"el gran final"};
 
 /* ============ TEXTOS (desde textos.md) ============ */
-let T = {days:{}, extras:{}, welcome:null, rules:[], rulesVer:"", notice:null, sign:"", wa:"{vale}"};
+let T = {days:{}, extras:{}, opts:{}, welcome:null, rules:[], rulesVer:"", notice:null, sign:"", wa:"{vale}"};
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<i>$2</i>");
 const paras = s => s.trim().split(/\n\s*\n/).map(p=>`<p>${inline(p.trim()).replace(/\n/g,"<br>")}</p>`).join("");
-const FIELDS = {"tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail","deseos":"wish","hora":"hour","gasto":"spend","versión":"ver","version":"ver","si acierta todo":"f0","si falla poco":"f1","si falla mucho":"f4"};
+const FIELDS = {"misterio titulo":"mtitle","misterio icono":"mic","misterio texto":"mtext","si no lo elige":"notchosen","tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail","deseos":"wish","hora":"hour","gasto":"spend","versión":"ver","version":"ver","si acierta todo":"f0","si falla poco":"f1","si falla mucho":"f4"};
 function parseMD(md){
   md = md.replace(/\r/g,"");
   md.split(/^## +/m).slice(1).forEach(sec=>{
@@ -257,9 +262,11 @@ function parseMD(md){
       else break;
     }
     o.raw = lines.join("\n").trim(); o.html = paras(o.raw);
+    const om = name.match(/^d[ií]a\s+(\d+)\s+opci[oó]n\s+(\d+)/);
     const xm = name.match(/^d[ií]a\s+(\d+)\s+extra/);
     const dm = name.match(/^d[ií]a\s+(\d+)/);
-    if (xm) { o.t = "vale"; o.extra = true; o.ic = o.ic||"🎁"; T.extras[+xm[1]] = o; }
+    if (om) { o.t = (o.t||"regalo").toLowerCase(); o.ic = o.ic||"🎁"; (T.opts[+om[1]] = T.opts[+om[1]]||[])[+om[2]-1] = o; }
+    else if (xm) { o.t = "vale"; o.extra = true; o.ic = o.ic||"🎁"; T.extras[+xm[1]] = o; }
     else if (dm) { o.t = (o.t||"nota").toLowerCase(); o.ic = o.ic||"🎁"; T.days[+dm[1]] = o; }
     else if (name.startsWith("bienvenida")) T.welcome = o;
     else if (name.startsWith("aviso")) T.notice = o;
@@ -270,7 +277,7 @@ function parseMD(md){
   });
 }
 /* vales: id numérico = vale del día; "x17" = cupón extra del día 17 (no cuenta para el límite) */
-const V = id => String(id)[0]==="x" ? (T.extras[+String(id).slice(1)]||{t:"vale",ic:"🎁",title:"Cupón extra",html:"",extra:true}) : D(+id);
+const V = id => String(id)[0]==="c" ? chosen(+String(id).slice(1)) : String(id)[0]==="x" ? (T.extras[+String(id).slice(1)]||{t:"vale",ic:"🎁",title:"Cupón extra",html:"",extra:true}) : D(+id);
 const SPEND = o => !o.extra && o.t!=="regalo" && /^s[ií]/i.test(String(o.spend||""));
 const TAG = o => o.t==="regalo" ? "Regalo · no cuenta como vale" : o.extra ? "Cupón extra · sin límite" : SPEND(o) ? `Plan con gasto · cuenta para los ${MAX_PER_MONTH} del mes` : "Gratis o casi · sin límite";
 const D = d => T.days[d] || {t:"nota",ic:"🎁",title:"Sorpresa",html:"<p>Muy pronto…</p>",raw:""};
@@ -320,7 +327,7 @@ function render(){
     const opened = S.opened.includes(d), open = isOpen(d);
     b.className = `door ${cls} ${PAL[(d*7+i)%6]} ${opened?"opened":""} ${!open?"locked":""} ${open&&!opened&&(d===today||ELF)?"today":""}`;
     if (cls.includes("big")) b.innerHTML = `<small>${opened?"nuestro regalo":"el gran día"}</small>24<span class="ic">${opened?D(24).ic:(open?"🎁":"🔒")}</span>`;
-    else b.innerHTML = `${d}<span class="ic">${opened?D(d).ic:(open?"✨":"🔒")}</span>`;
+    else b.innerHTML = `${d}<span class="ic">${opened?(S.choice&&S.choice[d]!=null&&chosen(d)?chosen(d).ic:D(d).ic):(open?"✨":"🔒")}</span>`;
     b.onclick = () => tapDoor(d,b);
     g.appendChild(b);
   });
@@ -394,6 +401,45 @@ function openRulesNotice(){
     <div class="actions"><button class="btn gold" onclick="closeModal();go('reglas')">Ver todas las reglas</button><button class="btn soft" onclick="closeModal()">Entendido</button></div>`;
   show(); S.rulesVer = T.rulesVer; save();
 }
+/* ---- día de elegir: dos sobres, se queda con uno ---- */
+const chosen = d => { const i = S.choice && S.choice[d]; return (i!=null && T.opts[d]) ? T.opts[d][i] : null; };
+let PICK = null;
+function chooseDay(d,o){
+  const ops = (T.opts[d]||[]).filter(Boolean), line = `${d} de diciembre`;
+  const c = chosen(d);
+  if (c){ revealChoice(d, S.choice[d], false); return; }
+  PICK = null;
+  const card1 = (x,i) => x.mtitle
+    ? `<button class="pickc" data-i="${i}"><div class="pic">${x.mic||"✉️"}</div><h3>${inline(x.mtitle)}</h3><div class="d">${x.mtext?`<p>${inline(x.mtext)}</p>`:""}</div></button>`
+    : `<button class="pickc" data-i="${i}"><div class="pic">${x.ic}</div><h3>${esc(x.title||"")}</h3><div class="d">${x.html}</div></button>`;
+  card.innerHTML = head(o.ic,line,"elige uno",o.title||"Elige tu regalo") + `
+    ${o.label?`<p class="hint" style="margin-top:-6px">${inline(o.label)}</p>`:""}${o.raw?`<div class="lead" style="color:#dbe4e8;font-size:15px;text-align:left">${o.html}</div>`:""}
+    <div class="picks">${ops.map(card1).join("")}</div>
+    <div class="actions"><button class="btn gold" id="pickok" disabled>Me quedo con este</button></div>
+    <p class="hint">Solo puedes quedarte con uno, y no hay vuelta atrás.</p>${closeBtn}`;
+  card.querySelectorAll(".pickc").forEach(b=>b.onclick=()=>{
+    PICK = +b.dataset.i; card.querySelectorAll(".pickc").forEach(x=>x.classList.toggle("on", x===b));
+    document.getElementById("pickok").disabled = false;
+  });
+  document.getElementById("pickok").onclick = () => {
+    if (PICK==null) return;
+    S.choice = S.choice||{}; S.choice[d] = PICK; save(); render(); revealChoice(d, PICK, true);
+  };
+  show();
+}
+function revealChoice(d, i, fresh){
+  const ops = T.opts[d]||[], x = ops[i], other = ops.find((y,j)=>j!==i && y);
+  CUR = d;
+  card.innerHTML = head(x.ic,`${d} de diciembre`,fresh?"has elegido":"elegiste",fresh?(x.mtitle?"¡Lo sabía!":"¡Buena elección!"):(x.title||"")) + `
+    <div class="bigticket"><div class="lbl">${x.t==="regalo"?"Regalo · no es un vale":"Vale canjeable"}</div>
+      <h3>${esc(x.title||"")}</h3><div class="d">${x.html}</div>${x.fine?`<div class="fine">${inline(x.fine)}</div>`:""}</div>
+    ${other&&other.notchosen?`<p class="hint" style="font-size:14px">${inline(other.notchosen)}</p>`:""}
+    <p class="hint">Te lo guardo en <b>${x.t==="vale"?"Tus vales":"Tus regalos"}</b> (pestaña Vales) para que me avises cuando quieras.</p>
+    <div class="actions"><button class="btn gold" onclick="closeModal();go('vales')">Verlo en Vales</button><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
+  if (fresh) confetti(160);
+  show();
+}
+
 function openWelcome(){
   const w = T.welcome || {title:"Antes de nada…",html:""};
   CUR = 0;
@@ -413,7 +459,8 @@ function openDay(d){
     <p class="hint">${R?`Te lo guardo en <b>Tus regalos</b> (pestaña Vales) para que me avises cuando quieras ir. <b>No cuenta como vale</b> ni gasta ninguno de tus ${MAX_PER_MONTH} del mes.`:`Se ha guardado en <b>Tus vales</b>. Canjéalo cuando quieras. <b>${TAG(o)}</b>.`}</p>
     <div class="actions"><button class="btn gold" onclick="closeModal();go('vales')">Ver mis vales</button><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
     confetti();
-  } else if (o.t==="puzzle") { puzzleDay(d,o); return; }
+  } else if (o.t==="elegir") { chooseDay(d,o); return; }
+  else if (o.t==="puzzle") { puzzleDay(d,o); return; }
   else if (o.t==="quiz") { quizDay(d,o); return; }
   else if (o.t==="final") { finalDay(o); }
   else {
@@ -625,7 +672,8 @@ const usedThisMonth = () => Object.entries(S.used).filter(([k,u])=>SPEND(V(k)) &
 function renderWallet(){
   const vales = [], gifts = [];
   [...S.opened].sort((a,b)=>a-b).forEach(d=>{ const t = D(d).t;
-    if (t==="regalo") gifts.push(d); else if (t==="vale") vales.push(d);
+    if (t==="elegir") { const c = chosen(d); if (c) (c.t==="vale"?vales:gifts).push("c"+d); }
+    else if (t==="regalo") gifts.push(d); else if (t==="vale") vales.push(d);
     if (T.extras[d]) vales.push("x"+d); });
   const order = l => [...l.filter(d=>!S.used[d]), ...l.filter(d=>S.used[d])];
   document.getElementById("badge").textContent = [...vales,...gifts].filter(d=>!S.used[d]).length;
