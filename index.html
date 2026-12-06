@@ -461,9 +461,9 @@ function revealChoice(d, i, fresh){
   const sv = S.solved && S.solved[d];
   if (sv && sv.fresh) { fresh = true; delete sv.fresh; save(); }
   card.innerHTML = head(x.ic,`${d} de diciembre`,fresh?"has elegido":"elegiste",fresh?(x.mtitle?"¡Lo sabía!":"¡Buena elección!"):(x.title||"")) + `
+    ${sv&&fresh?`<p style="font-family:Fraunces,serif;font-size:22px;font-weight:800;color:var(--gold2);margin:-6px 0 14px">${inline(sv.hint?(x.okHint||"¡Bien!"):(x.okNoHint||"¡Bien!"))}</p>`:""}
     <div class="bigticket"><div class="lbl">${x.t==="regalo"?"Regalo · no es un vale":"Vale canjeable"}</div>
       <h3>${esc(x.title||"")}</h3><div class="d">${x.html}</div>${x.fine?`<div class="fine">${inline(x.fine)}</div>`:""}</div>
-    ${sv&&fresh?`<p style="font-family:Fraunces,serif;font-size:24px;font-weight:800;color:var(--gold2);margin:16px 0 0">${inline(sv.hint?(x.okHint||"¡Bien!"):(x.okNoHint||"¡Bien!"))}</p>`:""}
     ${other&&other.notchosen?`<p class="hint" style="font-size:14px">${inline(other.notchosen)}</p>`:""}
     <p class="hint">Te lo guardo en <b>${x.t==="vale"?"Tus vales":"Tus regalos"}</b> (pestaña Vales) para que me avises cuando quieras.</p>
     <div class="actions"><button class="btn gold" onclick="closeModal();go('vales')">Verlo en Vales</button><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
