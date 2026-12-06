@@ -407,7 +407,7 @@ function hintLeft(d){ const h = +((chosen(d)||{}).hintH||24), t0 = new Date((S.c
 function lockScreen(d, x){
   const left = hintLeft(d), open = left<=0 || (ELF && params.get("pista"));
   const hh = Math.floor(Math.max(0,left)/3600000), mm = Math.floor(Math.max(0,left)%3600000/60000);
-  card.innerHTML = head(x.mic||"✉️",`${d} de diciembre`,"sobre lacrado",x.mtitle?plain(x.mtitle):"Sobre lacrado") + `
+  card.innerHTML = head(x.mic||"✉️",`${d} de diciembre`,"sobre misterioso",x.mtitle?plain(x.mtitle):"Sobre misterioso") + `
     <div class="bigticket"><div class="lbl">Está cerrado</div>
       <div class="d">${x.mtext?`<p>${inline(x.mtext)}</p>`:""}<p><b>Para abrirlo, escribe la palabra secreta.</b></p></div>
       <input id="pw" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="La palabra…" style="width:100%;margin-top:10px;padding:12px 14px;border-radius:12px;border:2px solid rgba(42,29,23,.2);font:700 18px 'DM Sans';letter-spacing:.12em;text-transform:uppercase;background:#fff;color:var(--ink)">
@@ -713,7 +713,7 @@ function renderWallet(){
     <p>${left>0 ? `Planes con gasto: te quedan <b>${left}</b> este mes.` : `Ya has usado tus ${MAX_PER_MONTH} planes con gasto de este mes. El 1 de ${nm} se recargan.`}<br><span style="color:#9fb2bc;font-size:12.5px">Los que son gratis o casi (menos de 10 €) no tienen límite.</span></p>`;
   const ticket = d => {
     if (String(d)[0]==="L") { const n = +String(d).slice(1), c = chosen(n);
-      return `<div class="ticket"><div class="stub">${c.mic||"✉️"}</div><div class="body"><h3>${inline(c.mtitle||"Sobre lacrado")}</h3>
+      return `<div class="ticket"><div class="stub">${c.mic||"✉️"}</div><div class="body"><h3>${inline(c.mtitle||"Sobre misterioso")}</h3>
         <div class="d"><p>Sigue cerrado. Escribe la palabra secreta para abrirlo.</p></div>
         <button class="btn pri" onclick="openDay(${n})">Abrir el sobre</button></div></div>`; }
     const o = V(d), R = o.t==="regalo", used = S.used[d], ud = used && new Date(used), lim = SPEND(o) && left<=0;
