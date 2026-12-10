@@ -467,7 +467,7 @@ function revealChoice(d, i, fresh){
     <div class="bigticket"><div class="lbl">${x.t==="regalo"?"Regalo · no es un vale":"Vale canjeable"}</div>
       <h3>${esc(x.title||"")}</h3><div class="d">${x.html}</div>${x.fine?`<div class="fine">${inline(x.fine)}</div>`:""}</div>
     ${other&&other.notchosen?`<p class="hint" style="font-size:14px">${inline(other.notchosen)}</p>`:""}
-    <p class="hint">Te lo guardo en <b>${x.t==="vale"?"Tus vales":"Tus regalos"}</b> (pestaña Vales) para que me avises cuando quieras.</p>
+    <p class="hint">Te lo guardo en <b>${x.t==="vale"?"Tus vales":"Tus regalos"}</b> (pestaña Vales) ${COMING(x)?`con el sello <b>En camino</b>. No tienes que pedirlo: llega solo.`:"para que me avises cuando quieras."}</p>
     <div class="actions"><button class="btn gold" onclick="closeModal();go('vales')">Verlo en Vales</button><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
   if (fresh) confetti(160);
   show();
