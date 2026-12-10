@@ -489,7 +489,7 @@ function openDay(d){
     card.innerHTML = head(o.ic,line,R?KIND.regalo:KIND.vale,R?"¡Sorpresa!":"Te ha tocado…") + `
     <div class="bigticket"><div class="lbl">${R?"Regalo sorpresa · no es un vale":`Vale canjeable · nº ${String(d).padStart(2,"0")}`}</div>
       <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div><div class="fine">${o.fine?inline(o.fine)+(R?"":" · "):""}${R?"":"Válido hasta el 31/12/2027"}</div></div>
-    <p class="hint">${R?`Te lo guardo en <b>Tus regalos</b> (pestaña Vales) para que me avises cuando quieras ir. <b>No cuenta como vale</b> ni gasta ninguno de tus ${MAX_PER_MONTH} del mes.`:`Se ha guardado en <b>Tus vales</b>. Canjéalo cuando quieras. <b>${TAG(o)}</b>.`}</p>
+    <p class="hint">${COMING(o)?`Te lo guardo en <b>Tus regalos</b> (pestaña Vales) con el sello <b>En camino</b>. No tienes que pedirlo: llega solo. <b>No cuenta como vale</b>.`:R?`Te lo guardo en <b>Tus regalos</b> (pestaña Vales) para que me avises cuando quieras ir. <b>No cuenta como vale</b> ni gasta ninguno de tus ${MAX_PER_MONTH} del mes.`:`Se ha guardado en <b>Tus vales</b>. Canjéalo cuando quieras. <b>${TAG(o)}</b>.`}</p>
     <div class="actions"><button class="btn gold" onclick="closeModal();go('vales')">Ver mis vales</button><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
     if (T.extras[d]) card.querySelector(":scope > .actions").insertAdjacentHTML("beforebegin", extraTicket(d));
     confetti();
