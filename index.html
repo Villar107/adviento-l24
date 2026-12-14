@@ -250,7 +250,7 @@ let T = {days:{}, extras:{}, opts:{}, welcome:null, rules:[], rulesVer:"", notic
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<i>$2</i>");
 const paras = s => s.trim().split(/\n\s*\n/).map(p=>`<p>${inline(p.trim()).replace(/\n/g,"<br>")}</p>`).join("");
-const FIELDS = {"en camino":"coming","palabra":"word","pista":"hint","horas pista":"hintH","si acierta sin pista":"okNoHint","si acierta con pista":"okHint","misterio titulo":"mtitle","misterio icono":"mic","misterio texto":"mtext","si no lo elige":"notchosen","tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail","deseos":"wish","hora":"hour","gasto":"spend","versión":"ver","version":"ver","si acierta todo":"f0","si falla poco":"f1","si falla mucho":"f4"};
+const FIELDS = {"al terminar":"done","en camino":"coming","palabra":"word","pista":"hint","horas pista":"hintH","si acierta sin pista":"okNoHint","si acierta con pista":"okHint","misterio titulo":"mtitle","misterio icono":"mic","misterio texto":"mtext","si no lo elige":"notchosen","tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail","deseos":"wish","hora":"hour","gasto":"spend","versión":"ver","version":"ver","si acierta todo":"f0","si falla poco":"f1","si falla mucho":"f4"};
 function parseMD(md){
   md = md.replace(/\r/g,"");
   md.split(/^## +/m).slice(1).forEach(sec=>{
@@ -657,7 +657,7 @@ function puzzleDay(d,o){
     <p class="hint" style="margin-top:-6px">${esc(o.label||"Toca dos piezas para cambiarlas de sitio")}</p>
     <div class="pzbar"><span>Movimientos: <b id="pzm">0</b></span><span>⏱ <b id="pzt">0:00</b></span></div>
     <div class="pz" id="pz"></div>
-    <div id="pzok" class="hide"><div class="note" style="margin-top:16px"><div class="inner">${o.html}</div></div></div>
+    <div id="pzok" class="hide">${o.done?`<p style="font-family:Fraunces,serif;font-size:22px;font-weight:800;color:var(--gold2);margin:16px 0 0;text-align:center">${inline(o.done)}</p>`:""}<div class="note" style="margin-top:16px"><div class="inner">${o.html}</div></div>${extraTicket(d)}</div>
     ${closeBtn}`;
   show();
   const img = new Image();
@@ -708,7 +708,7 @@ function renderWallet(){
   [...S.opened].sort((a,b)=>a-b).forEach(d=>{ const t = D(d).t;
     if (t==="elegir") { const c = chosen(d); if (c && locked(d)) gifts.push("L"+d); else if (c) (c.t==="vale"?vales:gifts).push("c"+d); }
     else if (t==="regalo") gifts.push(d); else if (t==="vale") vales.push(d);
-    if (T.extras[d]) (T.extras[d].t==="regalo"?gifts:vales).push("x"+d); });
+    if (T.extras[d] && !(t==="puzzle" && !S.puzzleDone)) (T.extras[d].t==="regalo"?gifts:vales).push("x"+d); });
   const order = l => [...l.filter(d=>!S.used[d]), ...l.filter(d=>S.used[d])];
   document.getElementById("badge").textContent = [...vales,...gifts].filter(d=>!S.used[d]).length;
   const u = usedThisMonth(), left = MAX_PER_MONTH-u, nm = MESES[(now().getMonth()+1)%12];
