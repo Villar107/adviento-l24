@@ -391,7 +391,7 @@ function addReply(d){
 function extraTicket(d){
   const x = T.extras[d]; if (!x) return "";
   const R = x.t==="regalo";
-  return `<div class="bigticket" style="margin-top:16px"><div class="lbl">${R?"Y además… un regalo sorpresa":"Y además… cupón extra"}</div>
+  return `<div class="bigticket" style="margin-top:16px">${R?"":`<div class="lbl">Y además… cupón extra</div>`}
     <h3>${x.ic} ${esc(x.title||"")}</h3><div class="d">${x.html}</div>
     <div class="fine">${x.fine?inline(x.fine):""}${R?"":(x.fine?" · ":"")+"Sin límite de canjes"}</div></div>
     <p class="hint">Se ha guardado en <b>${R?"Tus regalos":"Tus vales"}</b>.</p>`;
