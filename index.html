@@ -879,6 +879,11 @@ fetch("d.dat?v="+Date.now(), {cache:"no-store"}).then(r=>{
 }).then(raw=>{
   const b = atob([...raw.trim()].reverse().join(""));
   parseMD(new TextDecoder().decode(Uint8Array.from(b, c=>c.charCodeAt(0))));
+  // resultado de la lotería: lo escribe la tarea de la nube en l.json (no depende del md)
+  return fetch("l.json?v="+Date.now(), {cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+}).then(j=>{
+  const ld = T.days[LOTD()];
+  if (ld && j) { if (j.res && !ld.res) ld.res = String(j.res); if (j.n && !ld.num) ld.num = String(j.n); }
   if (ELF && params.get("loteria") && LOTD()) T.days[LOTD()].res = params.get("loteria")==="si" ? "premiado" : "no premiado";
   tickCD();
   document.getElementById("rules").innerHTML = T.rules.map(r=>`<li>${r}</li>`).join("");
