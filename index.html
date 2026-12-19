@@ -243,14 +243,14 @@ const LAYOUT = [
  [7,""],[15,""],[3,"w2"],[11,"h2"],[1,"w2"],[20,""],[24,"w2 h2 big"],[5,""],[18,""],
  [9,""],[13,"w2"],[2,""],[22,""],[16,""],[8,"w2"],[12,""],[19,"h2"],[4,""],[21,""],[6,"w2"],[14,""],[10,""],[23,"w2"],[17,""]
 ];
-const KIND = {vale:"un vale",regalo:"un regalo sorpresa",nota:"una nota doblada",puzzle:"un puzzle",quiz:"un quiz",final:"el gran final"};
+const KIND = {vale:"un vale",regalo:"un regalo sorpresa",nota:"una nota doblada",puzzle:"un puzzle",quiz:"un quiz",final:"el gran final",loteria:"el sorteo"};
 
 /* ============ TEXTOS (desde textos.md) ============ */
 let T = {days:{}, extras:{}, opts:{}, welcome:null, rules:[], rulesVer:"", notice:null, sign:"", wa:"{vale}"};
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<i>$2</i>");
 const paras = s => s.trim().split(/\n\s*\n/).map(p=>`<p>${inline(p.trim()).replace(/\n/g,"<br>")}</p>`).join("");
-const FIELDS = {"al terminar":"done","en camino":"coming","palabra":"word","pista":"hint","horas pista":"hintH","si acierta sin pista":"okNoHint","si acierta con pista":"okHint","misterio titulo":"mtitle","misterio icono":"mic","misterio texto":"mtext","si no lo elige":"notchosen","tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail","deseos":"wish","hora":"hour","gasto":"spend","versión":"ver","version":"ver","si acierta todo":"f0","si falla poco":"f1","si falla mucho":"f4"};
+const FIELDS = {"resultado":"res","si toca":"win","si no toca":"lose","número":"num","numero":"num","al terminar":"done","en camino":"coming","palabra":"word","pista":"hint","horas pista":"hintH","si acierta sin pista":"okNoHint","si acierta con pista":"okHint","misterio titulo":"mtitle","misterio icono":"mic","misterio texto":"mtext","si no lo elige":"notchosen","tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail","deseos":"wish","hora":"hour","gasto":"spend","versión":"ver","version":"ver","si acierta todo":"f0","si falla poco":"f1","si falla mucho":"f4"};
 function parseMD(md){
   md = md.replace(/\r/g,"");
   md.split(/^## +/m).slice(1).forEach(sec=>{
@@ -272,15 +272,20 @@ function parseMD(md){
     else if (name.startsWith("aviso")) T.notice = o;
     else if (name.startsWith("regalos")) T.gifts = o;
     else if (name.startsWith("reglas")) T.rulesVer = o.ver||"", T.rules = o.raw.split("\n").filter(l=>/^\s*[-*]\s+/.test(l)).map(l=>inline(l.replace(/^\s*[-*]\s+/,"")));
+    else if (name.startsWith("loter")) T.lot = o;
     else if (name.startsWith("firma")) T.sign = o.raw;
     else if (name.startsWith("mensaje")) T.wa = o.raw;
   });
 }
 /* vales: id numérico = vale del día; "x17" = cupón extra del día 17 (no cuenta para el límite) */
-const V = id => String(id)[0]==="c" ? chosen(+String(id).slice(1)) : String(id)[0]==="x" ? (T.extras[+String(id).slice(1)]||{t:"vale",ic:"🎁",title:"Cupón extra",html:"",extra:true}) : D(+id);
+/* lotería: "R22" = premio (repetir un vale usado), "F22" = vale a favor de Dani */
+const PRIZE = {
+  R:{t:"vale",ic:"🔁",title:"Vale de repetición",html:"<p>Elige un vale que ya hayas canjeado y vuelve a estar disponible, como nuevo.</p>",extra:true,prize:"R"},
+  F:{t:"vale",ic:"🎟️",title:"Vale a favor de Dani",html:"<p>Esta vez gano yo: puedo canjear un vale a mi favor cuando quiera.</p>",extra:true,prize:"F"}};
+const V = id => PRIZE[String(id)[0]] ? PRIZE[String(id)[0]] : String(id)[0]==="c" ? chosen(+String(id).slice(1)) : String(id)[0]==="x" ? (T.extras[+String(id).slice(1)]||{t:"vale",ic:"🎁",title:"Cupón extra",html:"",extra:true}) : D(+id);
 const SPEND = o => !o.extra && o.t!=="regalo" && /^s[ií]/i.test(String(o.spend||""));
 const COMING = o => o.t==="regalo" && /^s[ií]/i.test(String(o.coming||""));
-const TAG = o => COMING(o) ? "En camino · no sé cuándo llega, pero llega" : o.t==="regalo" ? "Regalo · no cuenta como vale" : o.extra ? "Cupón extra · sin límite" : SPEND(o) ? `Plan con gasto · cuenta para los ${MAX_PER_MONTH} del mes` : "Gratis o casi · sin límite";
+const TAG = o => o.prize==="R" ? "Premio de la lotería · sin límite" : o.prize==="F" ? "La lotería ha hablado" : COMING(o) ? "En camino · no sé cuándo llega, pero llega" : o.t==="regalo" ? "Regalo · no cuenta como vale" : o.extra ? "Cupón extra · sin límite" : SPEND(o) ? `Plan con gasto · cuenta para los ${MAX_PER_MONTH} del mes` : "Gratis o casi · sin límite";
 const D = d => T.days[d] || {t:"nota",ic:"🎁",title:"Sorpresa",html:"<p>Muy pronto…</p>",raw:""};
 
 /* ============ STATE ============ */
@@ -296,7 +301,13 @@ const now = () => new Date(Date.now() + OFFSET);
 const unlockAt = d => { const m = String((T.days[d]&&T.days[d].hour)||"").match(/^(\d{1,2})(?:[:.h](\d{2}))?/);
   return new Date(YEAR, 11, d, m ? +m[1] : OPEN_HOUR, m && m[2] ? +m[2] : 0); };
 const hhmm = t => `${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}`;
-const isOpen = d => ELF || (TIME_OK && now() >= unlockAt(d));
+// el día de la lotería no se abre hasta que Dani/Claude pone «resultado:» en el md
+const LOTD = () => +(Object.keys(T.days).find(k=>T.days[k].t==="loteria") || 0);
+const LOTWIN = o => /^(s[ií]|premiad|toca)/i.test(String(o.res||""));
+const lotReady = d => D(d).t!=="loteria" || !!D(d).res;
+const lotClose = () => new Date(YEAR, 11, LOTD(), 9, 0);   // el sorteo empieza a las 9:00
+const lotNum = () => (S.lot && S.lot.n) || String((T.days[LOTD()]||{}).num || "");
+const isOpen = d => ELF || (TIME_OK && now() >= unlockAt(d) && lotReady(d));
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 
 if (ELF) {
@@ -312,6 +323,7 @@ function tickCD(){
   const n = nextUnlock(), cd = document.getElementById("cd"), lb = document.getElementById("cdlabel");
   if (!n){ cd.innerHTML = ""; lb.innerHTML = "<i></i>Todas las puertas están abiertas · ¡Feliz Navidad!"; return; }
   const s = Math.max(0, Math.floor((n[1]-now())/1000));
+  if (s===0 && TIME_OK && !lotReady(n[0])){ cd.innerHTML = ""; lb.innerHTML = `<i></i>La puerta del día ${n[0]} se abre en cuanto salgan los premios del sorteo`; return; }
   const parts = [[Math.floor(s/86400),"días"],[Math.floor(s%86400/3600),"horas"],[Math.floor(s%3600/60),"min"],[s%60,"seg"]];
   cd.innerHTML = parts.map(([v,l])=>`<div class="cd"><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join("");
   lb.innerHTML = `<i></i>${n[0]===1 ? "La primera puerta se abre en" : "La puerta del día "+n[0]+" se abre en"}`;
@@ -338,6 +350,7 @@ function tapDoor(d,el){
   if (!isOpen(d)){
     el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
     const days = Math.ceil((unlockAt(d)-now())/86400000);
+    if (TIME_OK && now() >= unlockAt(d) && !lotReady(d)) return toast("Todavía están saliendo los premios… en cuanto los compruebe, se abre");
     toast(days<=1 ? `Paciencia… se abre a las ${hhmm(unlockAt(d))}` : `Paciencia… se abre el ${d} de diciembre (quedan ${days} días)`);
     return;
   }
@@ -497,6 +510,7 @@ function openDay(d){
   else if (o.t==="puzzle") { puzzleDay(d,o); return; }
   else if (o.t==="quiz") { quizDay(d,o); return; }
   else if (o.t==="final") { finalDay(o); }
+  else if (o.t==="loteria") { lotDay(d,o); }
   else {
     card.innerHTML = head(o.ic,line,KIND.nota,o.title||"") + `
     <div class="note folded" onclick="this.classList.remove('folded')">
@@ -504,7 +518,66 @@ function openDay(d){
       <div class="inner">${o.label?`<div class="lbl">${inline(o.label)}</div>`:""}${o.html}</div></div>${extraTicket(d)}${closeBtn}`;
     if (T.extras[d]) confetti();
   }
+  if (T.lot && LOTD() && d===LOTD()-1){
+    const acts = card.querySelectorAll(":scope > .actions"), last = acts[acts.length-1];
+    if (last) last.insertAdjacentHTML("beforebegin", lotBox()); else card.insertAdjacentHTML("beforeend", lotBox());
+  }
   show();
+}
+
+/* ---- lotería: el día de antes elige número; el día del sorteo, premio o vale para Dani ---- */
+function lotBox(){
+  const L = T.lot, open = now() < lotClose(), n = lotNum();
+  return `<div class="bigticket" id="lotbox" style="margin-top:16px"><div class="lbl">Sorteo de Navidad · mañana</div>
+    <h3>${L.ic||"🎟️"} ${esc(L.title||"Tu número de la suerte")}</h3><div class="d">${L.html}</div>
+    ${open ? `<input id="lotn" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000" value="${esc(n)}" style="width:100%;margin-top:10px;padding:12px 14px;border-radius:12px;border:2px solid rgba(42,29,23,.2);font:700 24px 'DM Sans';letter-spacing:.35em;text-align:center;background:#fff;color:var(--ink)">
+      <div style="text-align:center;margin-top:10px"><button class="btn gold" onclick="saveLot()">${n?"Cambiar mi número":"Este es mi número"}</button></div>
+      ${n?`<div class="fine">Guardado: <b>${esc(n)}</b> · Puedes cambiarlo hasta el ${LOTD()} a las 9:00</div>`:`<div class="fine">5 cifras · Se puede cambiar hasta el ${LOTD()} a las 9:00</div>`}`
+    : `<div class="d"><p>${n?`Tu número: <b style="font-size:24px;letter-spacing:.2em">${esc(n)}</b>`:"Esta vez no elegiste número."}</p></div><div class="fine">El sorteo ya ha empezado · ya no se puede cambiar</div>`}
+  </div>`;
+}
+function saveLot(){
+  if (now() >= lotClose()) { toast("El sorteo ya ha empezado, ya no se puede cambiar"); return; }
+  let v = (document.getElementById("lotn").value||"").replace(/\D/g,"");
+  if (!v || v.length>5) { toast("Tiene que ser un número de hasta 5 cifras"); return; }
+  v = v.padStart(5,"0");
+  S.lot = {n:v, at:now().toISOString()}; save();
+  document.getElementById("lotbox").outerHTML = lotBox();
+  toast("¡Apuntado! Ahora mándaselo a Dani"); confetti(40);
+  wa(`Mi número para el sorteo de mañana: *${v}*`);
+}
+function lotDay(d,o){
+  if (!o.res){
+    card.innerHTML = head(o.ic,`${d} de diciembre`,KIND.loteria,o.title||"El sorteo") + `
+      <div class="note"><div class="inner"><p>Todavía están saliendo los premios. En cuanto los compruebe, aquí verás si ha tocado.</p></div></div>${closeBtn}`;
+    return;
+  }
+  const win = LOTWIN(o), P = PRIZE[win?"R":"F"], n = lotNum();
+  card.innerHTML = head(o.ic,`${d} de diciembre`,KIND.loteria,win?"¡Ha tocado!":"Esta vez no…") + `
+    <div class="bigticket"><div class="lbl">Tu número</div><h3 style="font-size:30px;letter-spacing:.2em">${esc(n||"—")}</h3></div>
+    <div class="note" style="margin-top:16px"><div class="inner">${o.raw?o.html:""}${paras((win?o.win:o.lose)||"")}</div></div>
+    <div class="bigticket" style="margin-top:16px"><div class="lbl">${win?"Tu premio":"Mi premio"}</div>
+      <h3>${P.ic} ${esc(P.title)}</h3><div class="d">${P.html}</div></div>
+    <p class="hint">Se ha guardado en <b>Tus vales</b>.</p>
+    <div class="actions"><button class="btn gold" onclick="closeModal();go('vales')">Ver mis vales</button><button class="btn soft" onclick="closeModal()">Cerrar</button></div>`;
+  confetti(win?160:40);
+}
+function askRepeat(id){
+  const list = Object.keys(S.used).filter(k=>!PRIZE[k[0]] && V(k).t==="vale");
+  const P = PRIZE.R;
+  card.innerHTML = head(P.ic,"tu premio","vale de repetición",list.length?"¿Cuál quieres repetir?":"Todavía no hay ninguno") + (list.length
+    ? `<p class="hint" style="margin-top:-4px">Elige uno de los que ya has canjeado y vuelve a estar disponible.</p>
+       ${list.map(k=>`<button class="btn soft" style="display:block;width:100%;margin:8px 0;text-align:left" onclick="repeatVale('${id}','${k}')">${V(k).ic} ${esc(V(k).title||"")}</button>`).join("")}
+       <div class="actions"><button class="btn ghost" onclick="closeModal()">Mejor otro día</button></div>`
+    : `<p class="hint">Aún no has canjeado ningún vale. Guárdalo para cuando hayas usado alguno.</p>${closeBtn}`);
+  CUR = 0; show();
+}
+function repeatVale(id,k){
+  if (S.used[id] || !S.used[k]) return closeModal();
+  S.rep = S.rep || {}; S.rep[k] = S.used[k];      // para que siga contando en el límite de ese mes
+  delete S.used[k]; S.used[id] = now().toISOString(); save();
+  closeModal(); renderWallet(); confetti();
+  toast(`«${plain(V(k).title)}» vuelve a estar disponible`);
 }
 
 /* ---- día 24 ---- */
@@ -702,15 +775,16 @@ function buildPuzzle(src, d){
 
 /* ============ WALLET ============ */
 const monthKey = (dt=now()) => dt.getFullYear()+"-"+dt.getMonth();
-const usedThisMonth = () => Object.entries(S.used).filter(([k,u])=>SPEND(V(k)) && monthKey(new Date(u))===monthKey()).length;
+const usedThisMonth = () => [...Object.entries(S.used), ...Object.entries(S.rep||{})].filter(([k,u])=>SPEND(V(k)) && monthKey(new Date(u))===monthKey()).length;
 function renderWallet(){
   const vales = [], gifts = [];
   [...S.opened].sort((a,b)=>a-b).forEach(d=>{ const t = D(d).t;
     if (t==="elegir") { const c = chosen(d); if (c && locked(d)) gifts.push("L"+d); else if (c) (c.t==="vale"?vales:gifts).push("c"+d); }
     else if (t==="regalo") gifts.push(d); else if (t==="vale") vales.push(d);
+    else if (t==="loteria" && D(d).res) vales.push((LOTWIN(D(d))?"R":"F")+d);
     if (T.extras[d] && !(t==="puzzle" && !S.puzzleDone)) (T.extras[d].t==="regalo"?gifts:vales).push("x"+d); });
   const order = l => [...l.filter(d=>!S.used[d]), ...l.filter(d=>S.used[d])];
-  document.getElementById("badge").textContent = [...vales,...gifts].filter(d=>!S.used[d]).length;
+  document.getElementById("badge").textContent = [...vales,...gifts].filter(d=>!S.used[d] && String(d)[0]!=="F").length;
   const u = usedThisMonth(), left = MAX_PER_MONTH-u, nm = MESES[(now().getMonth()+1)%12];
   document.getElementById("meter").innerHTML = `<div class="dots">${[...Array(MAX_PER_MONTH).keys()].map(i=>`<span class="${i<u?"f":""}">${i<u?"✓":""}</span>`).join("")}</div>
     <p>${left>0 ? `Planes con gasto: te quedan <b>${left}</b> este mes.` : `Ya has usado tus ${MAX_PER_MONTH} planes con gasto de este mes. El 1 de ${nm} se recargan.`}<br><span style="color:#9fb2bc;font-size:12.5px">Los que son gratis o casi (menos de 10 €) no tienen límite.</span></p>`;
@@ -724,6 +798,8 @@ function renderWallet(){
       <h3>${esc(o.title||"")}</h3><div class="d">${o.html}</div><p class="d" style="font-size:12px"><b>${TAG(o)}</b></p>${!used&&lim?`<p class="d" style="font-size:12px;color:var(--berry)"><b>Ya has llegado al límite mensual</b></p>`:""}
       ${used ? `<span class="stamp">${R?"Ya es tuyo":"Canjeado"} · ${ud.getDate()} ${MESES[ud.getMonth()].slice(0,3)}</span>`
              : COMING(o) ? `<span class="stamp" style="border-color:var(--pine2);color:var(--pine2)">En camino</span>`
+             : o.prize==="F" ? `<span class="stamp" style="border-color:var(--berry);color:var(--berry)">Lo canjea Dani</span>`
+             : o.prize==="R" ? `<button class="btn pri" ${now()>VALID_UNTIL?"disabled":""} onclick="askRepeat('${d}')">Elegir vale</button>`
              : `<button class="btn pri" ${now()>VALID_UNTIL?"disabled":""} onclick="askRedeem('${d}')">${R?"¡Vamos a por él!":"Canjear"}</button>`}
     </div></div>`;
   };
@@ -803,6 +879,7 @@ fetch("d.dat?v="+Date.now(), {cache:"no-store"}).then(r=>{
 }).then(raw=>{
   const b = atob([...raw.trim()].reverse().join(""));
   parseMD(new TextDecoder().decode(Uint8Array.from(b, c=>c.charCodeAt(0))));
+  if (ELF && params.get("loteria") && LOTD()) T.days[LOTD()].res = params.get("loteria")==="si" ? "premiado" : "no premiado";
   tickCD();
   document.getElementById("rules").innerHTML = T.rules.map(r=>`<li>${r}</li>`).join("");
   document.getElementById("sign").textContent = T.sign ? `— firmado, ${T.sign}` : "";
