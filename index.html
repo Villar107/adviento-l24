@@ -250,7 +250,7 @@ let T = {days:{}, extras:{}, opts:{}, welcome:null, rules:[], rulesVer:"", notic
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g,"$1<i>$2</i>");
 const paras = s => s.trim().split(/\n\s*\n/).map(p=>`<p>${inline(p.trim()).replace(/\n/g,"<br>")}</p>`).join("");
-const FIELDS = {"resultado":"res","si toca":"win","si no toca":"lose","número":"num","numero":"num","al terminar":"done","en camino":"coming","palabra":"word","pista":"hint","horas pista":"hintH","si acierta sin pista":"okNoHint","si acierta con pista":"okHint","misterio titulo":"mtitle","misterio icono":"mic","misterio texto":"mtext","si no lo elige":"notchosen","tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail","deseos":"wish","hora":"hour","gasto":"spend","versión":"ver","version":"ver","si acierta todo":"f0","si falla poco":"f1","si falla mucho":"f4"};
+const FIELDS = {"devuelto":"back","entregado":"given","resultado":"res","si toca":"win","si no toca":"lose","número":"num","numero":"num","al terminar":"done","en camino":"coming","palabra":"word","pista":"hint","horas pista":"hintH","si acierta sin pista":"okNoHint","si acierta con pista":"okHint","misterio titulo":"mtitle","misterio icono":"mic","misterio texto":"mtext","si no lo elige":"notchosen","tipo":"t","icono":"ic","titulo":"title","título":"title","etiqueta":"label","letra pequeña":"fine","fechas":"dates","destino":"place","si aprueba":"pass","si suspende":"fail","deseos":"wish","hora":"hour","gasto":"spend","versión":"ver","version":"ver","si acierta todo":"f0","si falla poco":"f1","si falla mucho":"f4"};
 function parseMD(md){
   md = md.replace(/\r/g,"");
   md.split(/^## +/m).slice(1).forEach(sec=>{
@@ -535,6 +535,21 @@ function lotBox(){
       ${n?`<div class="fine">Guardado: <b>${esc(n)}</b> · Puedes cambiarlo hasta el ${LOTD()} a las 9:00</div>`:`<div class="fine">5 cifras · Se puede cambiar hasta el ${LOTD()} a las 9:00</div>`}`
     : `<div class="d"><p>${n?`Tu número: <b style="font-size:24px;letter-spacing:.2em">${esc(n)}</b>`:"Esta vez no elegiste número."}</p></div><div class="fine">El sorteo ya ha empezado · ya no se puede cambiar</div>`}
   </div>`;
+}
+// «devuelto: 20/12 0:50» → si lo canjeó antes de esa hora, vuelve a estar disponible
+// «entregado: 20/12» → el regalo pasa a canjeado/recibido
+function mdDate(s){ const m = String(s||"").match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?:\s+(\d{1,2})[:.h](\d{2}))?/);
+  if (!m) return null; const y = m[3] ? (m[3].length===2 ? 2000 + +m[3] : +m[3]) : YEAR;
+  return m[4] ? new Date(y, m[2]-1, +m[1], +m[4], +m[5]) : new Date(y, m[2]-1, +m[1], 23, 59, 59); }
+function syncWallet(){
+  let ch = false;
+  for (let d=1; d<=24; d++) for (const id of [d, "x"+d, "c"+d]) {
+    let o; try { o = V(id); } catch(e) { continue; } if (!o) continue;
+    if (o.back) { const t = mdDate(o.back); if (t && S.used[id] && new Date(S.used[id]) <= t) { delete S.used[id]; if (S.rep) delete S.rep[id]; ch = true; } }
+    if (o.given && !S.used[id] && (typeof id==="number" ? S.opened.includes(d) : id[0]==="x" ? (d!==LOTD() && (D(d).t!=="puzzle" || S.puzzleDone)) && S.opened.includes(d) : true)) {
+      const t = mdDate(o.given); S.used[id] = (t && t < now() ? t : now()).toISOString(); ch = true; }
+  }
+  if (ch) save();
 }
 function saveLot(){
   if (now() >= lotClose()) { toast("El sorteo ya ha empezado, ya no se puede cambiar"); return; }
@@ -885,6 +900,7 @@ fetch("d.dat?v="+Date.now(), {cache:"no-store"}).then(r=>{
   const ld = T.days[LOTD()];
   if (ld && j) { if (j.res && !ld.res) ld.res = String(j.res); if (j.n && !ld.num) ld.num = String(j.n); }
   if (ELF && params.get("loteria") && LOTD()) T.days[LOTD()].res = params.get("loteria")==="si" ? "premiado" : "no premiado";
+  syncWallet();
   tickCD();
   document.getElementById("rules").innerHTML = T.rules.map(r=>`<li>${r}</li>`).join("");
   document.getElementById("sign").textContent = T.sign ? `— firmado, ${T.sign}` : "";
