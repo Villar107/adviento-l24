@@ -283,8 +283,8 @@ const PRIZE = {
   R:{t:"vale",ic:"🔁",title:"Vale de repetición",html:"<p>Elige un vale que ya hayas canjeado y vuelve a estar disponible, como nuevo.</p>",extra:true,prize:"R"},
   F:{t:"vale",ic:"🎟️",title:"Vale a favor de Dani",html:"<p>Esta vez gano yo: puedo canjear un vale a mi favor cuando quiera.</p>",extra:true,prize:"F"}};
 const V = id => PRIZE[String(id)[0]] ? PRIZE[String(id)[0]] : String(id)[0]==="c" ? chosen(+String(id).slice(1)) : String(id)[0]==="x" ? (T.extras[+String(id).slice(1)]||{t:"vale",ic:"🎁",title:"Cupón extra",html:"",extra:true}) : D(+id);
-const SPEND = o => !o.extra && o.t!=="regalo" && /^s[ií]/i.test(String(o.spend||""));
-const COMING = o => o.t==="regalo" && /^s[ií]/i.test(String(o.coming||""));
+const SPEND = o => !!o && !o.extra && o.t!=="regalo" && /^s[ií]/i.test(String(o.spend||""));
+const COMING = o => !!o && o.t==="regalo" && /^s[ií]/i.test(String(o.coming||""));
 const TAG = o => o.prize==="R" ? "Premio de la lotería · sin límite" : o.prize==="F" ? "La lotería ha hablado" : COMING(o) ? "En camino · no sé cuándo llega, pero llega" : o.t==="regalo" ? "Regalo · no cuenta como vale" : o.extra ? "Cupón extra · sin límite" : SPEND(o) ? `Plan con gasto · cuenta para los ${MAX_PER_MONTH} del mes` : "Gratis o casi · sin límite";
 const D = d => T.days[d] || {t:"nota",ic:"🎁",title:"Sorpresa",html:"<p>Muy pronto…</p>",raw:""};
 
